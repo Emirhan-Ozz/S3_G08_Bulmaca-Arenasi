@@ -38,5 +38,5 @@ kod/
 ## Veritabanı
 
 
-## YZ Kullanım Beyanı
+
 
