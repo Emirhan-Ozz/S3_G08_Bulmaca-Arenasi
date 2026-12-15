@@ -45,3 +45,10 @@ class Kullanici:
         if deger == "":
             raise Exception("Ad soyad boş olamaz")
         self._ad_soyad = deger
+
+    def sifre_dogru_mu(self, sifre):
+        return self.sifre == sifre
+
+    def bilgileri_guncelle(self, ad_soyad, sifre):
+        self.ad_soyad = ad_soyad
+        self.sifre = sifre
