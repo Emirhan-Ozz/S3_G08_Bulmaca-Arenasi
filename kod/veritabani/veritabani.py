@@ -46,3 +46,41 @@ class VeriTabani:
                 self.imlec.execute("INSERT INTO oyunlar (ad) VALUES (?)", (oyun_adi,))
 
         self.baglanti.commit()
+
+    def kullanici_ekle(self, kullanici_adi, sifre, ad_soyad):
+        try:
+            self.imlec.execute(
+                "INSERT INTO kullanicilar (kullanici_adi, sifre, ad_soyad) VALUES (?, ?, ?)",
+                (kullanici_adi, sifre, ad_soyad)
+            )
+            self.baglanti.commit()
+        except sqlite3.IntegrityError:
+            raise Exception("Bu kullanıcı adı alınmış")
+
+    def kullanici_getir(self, kullanici_adi):
+        self.imlec.execute(
+            "SELECT * FROM kullanicilar WHERE kullanici_adi = ?",
+            (kullanici_adi,)
+        )
+        return self.imlec.fetchone()
+
+    def giris_kontrol(self, kullanici_adi, sifre):
+        self.imlec.execute(
+            "SELECT * FROM kullanicilar WHERE kullanici_adi = ? AND sifre = ?",
+            (kullanici_adi, sifre)
+        )
+        return self.imlec.fetchone()
+
+    def kullanici_guncelle(self, kullanici_id, ad_soyad, sifre):
+        self.imlec.execute(
+            "UPDATE kullanicilar SET ad_soyad = ?, sifre = ? WHERE id = ?",
+            (ad_soyad, sifre, kullanici_id)
+        )
+        self.baglanti.commit()
+
+    def kullanici_sil(self, kullanici_id):
+        self.imlec.execute(
+            "DELETE FROM kullanicilar WHERE id = ?",
+            (kullanici_id,)
+        )
+        self.baglanti.commit()
