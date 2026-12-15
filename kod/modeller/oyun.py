@@ -6,6 +6,38 @@ class Oyun:
         self.skor = 0
         self.bitti = False
 
+    @property
+    def zorluk(self):
+        return self._zorluk
+
+    @zorluk.setter
+    def zorluk(self, deger):
+        deger = deger.strip().title()
+        if deger not in ["Kolay", "Orta", "Zor"]:
+            raise Exception("Zorluk Kolay, Orta veya Zor olmalı")
+        self._zorluk = deger
+
+    @property
+    def skor(self):
+        return self._skor
+
+    @skor.setter
+    def skor(self, deger):
+        if not isinstance(deger, int):
+            raise Exception("Skor tam sayı olmalı")
+        if deger < 0:
+            deger = 0
+        self._skor = deger
+
+    def zorluk_carpani(self):
+        match self.zorluk:
+            case "Kolay":
+                return 1
+            case "Orta":
+                return 2
+            case "Zor":
+                return 3
+
     def oyun_bitti_mi(self):
         raise Exception("Bu metot alt sınıfta yazılmalı")
 
