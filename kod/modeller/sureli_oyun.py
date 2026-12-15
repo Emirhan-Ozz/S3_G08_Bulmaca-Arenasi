@@ -17,3 +17,16 @@ class SureliOyun(Oyun):
     def bitir(self):
         self.bitis = time.time()
         self.bitti = True
+
+    def gecen_sure(self):
+        if self.baslangic == 0:
+            return 0
+        if self.bitis == 0:
+            return int(time.time() - self.baslangic)
+        return int(self.bitis - self.baslangic)
+
+    def sure_yazisi(self):
+        sure = self.gecen_sure()
+        dakika = sure // 60
+        saniye = sure % 60
+        return f"{dakika:02d}:{saniye:02d}"
