@@ -9,10 +9,14 @@ class Sudoku(SureliOyun):
         match self.zorluk:
             case "Kolay":
                 self.bos_sayisi = 30
+                self.ipucu_hakki = 5
             case "Orta":
                 self.bos_sayisi = 40
+                self.ipucu_hakki = 4
             case "Zor":
                 self.bos_sayisi = 50
+                self.ipucu_hakki = 3
+        self.kullanilan_ipucu = 0
         self.hata_sayisi = 0
         self.cozum = []
         self.tahta = []
@@ -70,3 +74,16 @@ class Sudoku(SureliOyun):
             return False
         self.tahta[satir][sutun] = sayi
         return True
+
+    def ipucu_al(self):
+        if self.ipucu_hakki == 0:
+            raise Exception("İpucu hakkınız kalmadı")
+        for hucre in self.bos_hucreler:
+            satir = hucre[0]
+            sutun = hucre[1]
+            if self.tahta[satir][sutun] != self.cozum[satir][sutun]:
+                self.tahta[satir][sutun] = self.cozum[satir][sutun]
+                self.ipucu_hakki -= 1
+                self.kullanilan_ipucu += 1
+                return hucre
+        return None
