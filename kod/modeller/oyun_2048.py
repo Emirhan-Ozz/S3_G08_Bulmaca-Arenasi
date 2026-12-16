@@ -72,6 +72,8 @@ class Oyun2048(Oyun):
     def hamle_yap(self, yon):
         if yon not in ["sol", "sag", "yukari", "asagi"]:
             raise Exception("Yön sol, sag, yukari veya asagi olmalı")
+        if self.bitti:
+            return False
         degisti = False
         kazanilan = 0
         for i in range(4):
@@ -92,3 +94,34 @@ class Oyun2048(Oyun):
         self.hamle_sayisi += 1
         self.yeni_sayi_ekle()
         return True
+
+    def hamle_var_mi(self):
+        for satir in range(4):
+            for sutun in range(4):
+                if self.tahta[satir][sutun] == 0:
+                    return True
+                if sutun < 3 and self.tahta[satir][sutun] == self.tahta[satir][sutun + 1]:
+                    return True
+                if satir < 3 and self.tahta[satir][sutun] == self.tahta[satir + 1][sutun]:
+                    return True
+        return False
+
+    def en_buyuk_sayi(self):
+        en_buyuk = 0
+        for satir in self.tahta:
+            for sayi in satir:
+                if sayi > en_buyuk:
+                    en_buyuk = sayi
+        return en_buyuk
+
+    def kazandi_mi(self):
+        return self.en_buyuk_sayi() >= self.hedef
+
+    def oyun_bitti_mi(self):
+        if self.kazandi_mi() or not self.hamle_var_mi():
+            self.bitti = True
+        return self.bitti
+
+    def skor_hesapla(self):
+        self.skor = self.toplanan_puan * self.zorluk_carpani()
+        return self.skor
