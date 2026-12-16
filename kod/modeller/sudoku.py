@@ -40,3 +40,33 @@ class Sudoku(SureliOyun):
             if self.tahta[satir][sutun] != 0:
                 self.tahta[satir][sutun] = 0
                 self.bos_hucreler.append([satir, sutun])
+
+    def kural_uygun_mu(self, satir, sutun, sayi):
+        for i in range(9):
+            if self.tahta[satir][i] == sayi and i != sutun:
+                return False
+            if self.tahta[i][sutun] == sayi and i != satir:
+                return False
+        kutu_satir = satir // 3 * 3
+        kutu_sutun = sutun // 3 * 3
+        for s in range(kutu_satir, kutu_satir + 3):
+            for c in range(kutu_sutun, kutu_sutun + 3):
+                if self.tahta[s][c] == sayi and (s != satir or c != sutun):
+                    return False
+        return True
+
+    def hamle_yap(self, satir, sutun, sayi):
+        if self.bitti:
+            raise Exception("Oyun bitti")
+        if [satir, sutun] not in self.bos_hucreler:
+            raise Exception("Bu hücre değiştirilemez")
+        if sayi == 0:
+            self.tahta[satir][sutun] = 0
+            return True
+        if sayi < 1 or sayi > 9:
+            raise Exception("Sayı 1 ile 9 arasında olmalı")
+        if not self.kural_uygun_mu(satir, sutun, sayi):
+            self.hata_sayisi += 1
+            return False
+        self.tahta[satir][sutun] = sayi
+        return True
