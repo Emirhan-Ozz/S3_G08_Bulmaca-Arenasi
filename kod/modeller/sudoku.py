@@ -73,6 +73,8 @@ class Sudoku(SureliOyun):
             self.hata_sayisi += 1
             return False
         self.tahta[satir][sutun] = sayi
+        if self.oyun_bitti_mi():
+            self.bitir()
         return True
 
     def ipucu_al(self):
@@ -85,5 +87,25 @@ class Sudoku(SureliOyun):
                 self.tahta[satir][sutun] = self.cozum[satir][sutun]
                 self.ipucu_hakki -= 1
                 self.kullanilan_ipucu += 1
+                if self.oyun_bitti_mi():
+                    self.bitir()
                 return hucre
         return None
+
+    def oyun_bitti_mi(self):
+        for satir in range(9):
+            for sutun in range(9):
+                sayi = self.tahta[satir][sutun]
+                if sayi == 0 or not self.kural_uygun_mu(satir, sutun, sayi):
+                    return False
+        return True
+
+    def skor_hesapla(self):
+        if not self.oyun_bitti_mi():
+            self.skor = 0
+            return 0
+        puan = 1500 - self.gecen_sure() - self.hata_sayisi * 20 - self.kullanilan_ipucu * 50
+        if puan < 100:
+            puan = 100
+        self.skor = puan * self.zorluk_carpani()
+        return self.skor
