@@ -1,6 +1,8 @@
 import sqlite3
 from datetime import datetime
 
+from modeller.skor import Skor
+
 
 class VeriTabani:
     def __init__(self, dosya_adi="bulmaca_arenasi.db"):
@@ -103,3 +105,22 @@ class VeriTabani:
             (kullanici_id, oyun_id, zorluk, puan, sure, tarih)
         )
         self.baglanti.commit()
+
+    def skorlari_listele(self, oyun_adi):
+        self.imlec.execute(
+            """
+            SELECT kullanicilar.kullanici_adi, oyunlar.ad, skorlar.zorluk, skorlar.puan, skorlar.sure
+            FROM skorlar
+            JOIN kullanicilar ON skorlar.kullanici_id = kullanicilar.id
+            JOIN oyunlar ON skorlar.oyun_id = oyunlar.id
+            WHERE oyunlar.ad = ?
+            ORDER BY skorlar.puan DESC
+            LIMIT 10
+            """,
+            (oyun_adi,)
+        )
+        skorlar = []
+        for satir in self.imlec.fetchall():
+            skor = Skor(satir[0], satir[1], satir[2], satir[3], satir[4])
+            skorlar.append(skor)
+        return skorlar
