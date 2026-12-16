@@ -75,6 +75,8 @@ class MayinTarlasi(SureliOyun):
                     for kc in range(c - 1, c + 2):
                         if ks >= 0 and ks < self.boyut and kc >= 0 and kc < self.boyut:
                             acilacaklar.append([ks, kc])
+        if self.kazandi_mi():
+            self.bitir()
 
     def bayrak_koy(self, satir, sutun):
         if self.bitti or self.acik[satir][sutun]:
@@ -83,3 +85,27 @@ class MayinTarlasi(SureliOyun):
             self.bayraklar[satir][sutun] = False
         else:
             self.bayraklar[satir][sutun] = True
+
+    def kazandi_mi(self):
+        if self.patladi:
+            return False
+        for satir in range(self.boyut):
+            for sutun in range(self.boyut):
+                if not self.mayinlar[satir][sutun] and not self.acik[satir][sutun]:
+                    return False
+        return True
+
+    def oyun_bitti_mi(self):
+        if self.patladi or self.kazandi_mi():
+            return True
+        return False
+
+    def skor_hesapla(self):
+        if self.kazandi_mi():
+            puan = (1000 - self.gecen_sure()) * self.zorluk_carpani()
+            if puan < 100:
+                puan = 100
+        else:
+            puan = 0
+        self.skor = puan
+        return self.skor
