@@ -37,3 +37,58 @@ class Oyun2048(Oyun):
             self.tahta[hucre[0]][hucre[1]] = 4
         else:
             self.tahta[hucre[0]][hucre[1]] = 2
+
+    def satiri_sola_kaydir(self, satir):
+        sayilar = []
+        for sayi in satir:
+            if sayi != 0:
+                sayilar.append(sayi)
+        yeni_satir = []
+        puan = 0
+        i = 0
+        while i < len(sayilar):
+            if i + 1 < len(sayilar) and sayilar[i] == sayilar[i + 1]:
+                yeni_satir.append(sayilar[i] * 2)
+                puan += sayilar[i] * 2
+                i += 2
+            else:
+                yeni_satir.append(sayilar[i])
+                i += 1
+        while len(yeni_satir) < 4:
+            yeni_satir.append(0)
+        return yeni_satir, puan
+
+    def hucre_konumu(self, yon, i, j):
+        match yon:
+            case "sol":
+                return [i, j]
+            case "sag":
+                return [i, 3 - j]
+            case "yukari":
+                return [j, i]
+            case "asagi":
+                return [3 - j, i]
+
+    def hamle_yap(self, yon):
+        if yon not in ["sol", "sag", "yukari", "asagi"]:
+            raise Exception("Yön sol, sag, yukari veya asagi olmalı")
+        degisti = False
+        kazanilan = 0
+        for i in range(4):
+            satir = []
+            for j in range(4):
+                konum = self.hucre_konumu(yon, i, j)
+                satir.append(self.tahta[konum[0]][konum[1]])
+            yeni_satir, puan = self.satiri_sola_kaydir(satir)
+            kazanilan += puan
+            for j in range(4):
+                konum = self.hucre_konumu(yon, i, j)
+                if self.tahta[konum[0]][konum[1]] != yeni_satir[j]:
+                    degisti = True
+                self.tahta[konum[0]][konum[1]] = yeni_satir[j]
+        if not degisti:
+            return False
+        self.toplanan_puan += kazanilan
+        self.hamle_sayisi += 1
+        self.yeni_sayi_ekle()
+        return True
