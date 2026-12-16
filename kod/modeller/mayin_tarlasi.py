@@ -53,3 +53,33 @@ class MayinTarlasi(SureliOyun):
                 if self.mayinlar[s][c]:
                     sayi += 1
         return sayi
+
+    def hucre_ac(self, satir, sutun):
+        if self.bitti or self.acik[satir][sutun] or self.bayraklar[satir][sutun]:
+            return
+        if self.mayinlar[satir][sutun]:
+            self.acik[satir][sutun] = True
+            self.patladi = True
+            self.bitir()
+            return
+        acilacaklar = [[satir, sutun]]
+        while len(acilacaklar) > 0:
+            hucre = acilacaklar.pop()
+            s = hucre[0]
+            c = hucre[1]
+            if self.acik[s][c] or self.bayraklar[s][c]:
+                continue
+            self.acik[s][c] = True
+            if self.komsu_mayin_sayisi(s, c) == 0:
+                for ks in range(s - 1, s + 2):
+                    for kc in range(c - 1, c + 2):
+                        if ks >= 0 and ks < self.boyut and kc >= 0 and kc < self.boyut:
+                            acilacaklar.append([ks, kc])
+
+    def bayrak_koy(self, satir, sutun):
+        if self.bitti or self.acik[satir][sutun]:
+            return
+        if self.bayraklar[satir][sutun]:
+            self.bayraklar[satir][sutun] = False
+        else:
+            self.bayraklar[satir][sutun] = True
