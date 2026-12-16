@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 
 
 class VeriTabani:
@@ -82,5 +83,23 @@ class VeriTabani:
         self.imlec.execute(
             "DELETE FROM kullanicilar WHERE id = ?",
             (kullanici_id,)
+        )
+        self.baglanti.commit()
+
+    def oyun_id_getir(self, oyun_adi):
+        self.imlec.execute("SELECT id FROM oyunlar WHERE ad = ?", (oyun_adi,))
+        satir = self.imlec.fetchone()
+        if satir is None:
+            return None
+        return satir[0]
+
+    def skor_ekle(self, kullanici_id, oyun_adi, zorluk, puan, sure):
+        oyun_id = self.oyun_id_getir(oyun_adi)
+        if oyun_id is None:
+            raise Exception("Oyun bulunamadı")
+        tarih = datetime.now().strftime("%Y-%m-%d %H:%M")
+        self.imlec.execute(
+            "INSERT INTO skorlar (kullanici_id, oyun_id, zorluk, puan, sure, tarih) VALUES (?, ?, ?, ?, ?, ?)",
+            (kullanici_id, oyun_id, zorluk, puan, sure, tarih)
         )
         self.baglanti.commit()
