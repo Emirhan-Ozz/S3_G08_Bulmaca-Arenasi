@@ -1,5 +1,49 @@
+import customtkinter as ctk
+from tkinter import messagebox
+
+from veritabani.veritabani import VeriTabani
+from arayuz.giris_ekrani import GirisEkrani
+from arayuz.kayit_ekrani import KayitEkrani
+
+
+class Uygulama(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+        self.title("Bulmaca Arenası")
+        self.geometry("900x650")
+        self.resizable(False, False)
+        self.veritabani = VeriTabani()
+        self.aktif_kullanici = None
+        self.secili_zorluk = "Kolay"
+        self.ekran = None
+        self.protocol("WM_DELETE_WINDOW", self.kapat)
+        self.ekran_degistir("giris")
+
+    def ekran_degistir(self, ekran_adi):
+        yeni_ekran = None
+        match ekran_adi:
+            case "giris":
+                yeni_ekran = GirisEkrani(self, self)
+            case "kayit":
+                yeni_ekran = KayitEkrani(self, self)
+        if yeni_ekran is None:
+            messagebox.showinfo("Bilgi", "Bu ekran henüz hazır değil")
+            return
+        if self.ekran is not None:
+            self.ekran.destroy()
+        self.ekran = yeni_ekran
+        self.ekran.pack(fill="both", expand=True)
+
+    def kapat(self):
+        self.veritabani.baglanti.close()
+        self.destroy()
+
+
 def main():
-    print("Bulmaca Arenasi")
+    ctk.set_appearance_mode("dark")
+    ctk.set_default_color_theme("blue")
+    uygulama = Uygulama()
+    uygulama.mainloop()
 
 
 main()
