@@ -4,6 +4,7 @@ from tkinter import messagebox
 from veritabani.veritabani import VeriTabani
 from arayuz.giris_ekrani import GirisEkrani
 from arayuz.kayit_ekrani import KayitEkrani
+from arayuz.ana_menu import MenuEkrani
 
 
 class Uygulama(ctk.CTk):
@@ -26,6 +27,8 @@ class Uygulama(ctk.CTk):
                 yeni_ekran = GirisEkrani(self, self)
             case "kayit":
                 yeni_ekran = KayitEkrani(self, self)
+            case "menu":
+                yeni_ekran = MenuEkrani(self, self)
         if yeni_ekran is None:
             messagebox.showinfo("Bilgi", "Bu ekran henüz hazır değil")
             return
