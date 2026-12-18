@@ -51,7 +51,7 @@ Veri tabanında 3 tablo var. Tabloların SQL kodu, örnek veriler ve uygulamanı
 
 ## Sınıf Yapısı
 
-Tüm sınıflar, özellikleri, metotları ve aralarındaki ilişkiler `sinif_diyagrami.pdf` dosyasındadır.
+Tüm sınıflar, özellikleri, metotları ve aralarındaki ilişkiler `sinif_diyagrami.png` ve `sinif_diyagrami.pdf` dosyalarındadır.
 
 | Sınıf | Dosya | Görevi |
 |---|---|---|
