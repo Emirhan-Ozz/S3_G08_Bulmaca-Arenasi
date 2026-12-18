@@ -12,16 +12,34 @@ Kullanıcıların Sudoku, Mayın Tarlası ve 2048 oyunlarını zorluk seviyesi s
 | Turan Alp Doğan | 20252425232 | alpdogan1 |
 | Derin Mühür | 20252425204 | d098768 |
 
+## Görev dağılımı
+
+| Üye | Model sınıfları | Ekranlar | Diğer |
+|---|---|---|---|
+| Emirhan Öz | `Oyun`, `SureliOyun`, `Sudoku` | Ana menü, Sudoku ekranı, `main.py` (`Uygulama`) | Proje iskeleti, README, sunum, teslim |
+| Derin Mühür | `VeriTabani`, `Skor`, `MayinTarlasi` | Mayın Tarlası ekranı | `veritabani.sql`, ekran görüntüleri |
+| Turan Alp Doğan | `Kullanici`, `Oyun2048` | Giriş, kayıt, profil, liderlik, 2048 ekranı | Sınıf diyagramı |
+
+## Projenin amacı
+
+Kullanıcılar hesap açıp giriş yapar, ana menüden zorluk seçer ve üç bulmaca oyunundan birini oynar. Oyun bitince puan ve süre veri tabanına kaydedilir. Liderlik tablosunda her oyunun en yüksek 10 skoru görünür. Profil ekranından ad soyad ve şifre değiştirilebilir, hesap silinebilir.
+
+- Sudoku: zorluğa göre 30/40/50 boş hücre, 5/4/3 ipucu hakkı
+- Mayın Tarlası: zorluğa göre 8x8, 10x10, 12x12 tahta
+- 2048: zorluğa göre 512, 1024, 2048 hedef
+
 ## Kullanılanlar
 
+- Python 3.10 veya üstü (`match/case` kullanıldığı için)
 - Arayüz: CustomTkinter
-- Veri tabanı: SQLite
+- Veri tabanı: SQLite (`bulmaca_arenasi.db`, ilk çalıştırmada kendisi oluşur)
 
-## Çalıştırma
+## Kurulum ve çalıştırma
 
 1. Projeyi PyCharm ile açın.
-2. `kod/requirements.txt` dosyasındaki kütüphaneleri kurun.
+2. PyCharm'ın önerdiği "Install requirements" uyarısını kabul edin ya da terminalde `pip install -r kod/requirements.txt` yazın.
 3. `kod/main.py` dosyasını çalıştırın.
+4. İlk açılışta "Kayıt Ol" ile hesap açıp giriş yapın.
 
 ## GitHub
 
