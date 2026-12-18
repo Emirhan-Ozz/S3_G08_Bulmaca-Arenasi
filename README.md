@@ -49,6 +49,28 @@ Veri tabanında 3 tablo var. Tabloların SQL kodu, örnek veriler ve uygulamanı
 - `skorlar.kullanici_id` → `kullanicilar.id`: bir kullanıcının birden çok skoru olabilir. Kullanıcı silinince skorları da silinir (`ON DELETE CASCADE`).
 - `skorlar.oyun_id` → `oyunlar.id`: bir oyunun birden çok skoru olabilir.
 
+## Sınıf Yapısı
+
+Tüm sınıflar, özellikleri, metotları ve aralarındaki ilişkiler `sinif_diyagrami.pdf` dosyasındadır.
+
+| Sınıf | Dosya | Görevi |
+|---|---|---|
+| `Oyun` | `modeller/oyun.py` | Tüm oyunların üst sınıfı. Zorluk ve skoru property ile kontrol eder, zorluk çarpanını verir. |
+| `SureliOyun` | `modeller/sureli_oyun.py` | `Oyun`'dan türer. Oyunun süresini tutar (başlat, bitir, geçen süre). |
+| `Sudoku` | `modeller/sudoku.py` | `SureliOyun`'dan türer. Tahtayı oluşturur, hamleleri ve ipuçlarını kontrol eder, skoru hesaplar. |
+| `MayinTarlasi` | `modeller/mayin_tarlasi.py` | `SureliOyun`'dan türer. Mayınları yerleştirir, hücre açma ve bayrak koymayı yönetir, skoru hesaplar. |
+| `Oyun2048` | `modeller/oyun_2048.py` | `Oyun`'dan türer. 4x4 tahtada kaydırma ve birleştirme yapar, hamle sayısını ve puanı tutar. |
+| `Kullanici` | `modeller/kullanici.py` | Kullanıcı adı, şifre ve ad soyadı property ile doğrular, bilgileri günceller. |
+| `Skor` | `modeller/skor.py` | Liderlik tablosundaki bir satırı tutar ve yazıya çevirir. |
+| `VeriTabani` | `veritabani/veritabani.py` | SQLite bağlantısı. Kullanıcı ve skor ekleme, güncelleme, silme ve listeleme işlemleri. |
+| `Uygulama` | `main.py` | Ana pencere. Veri tabanını, giriş yapan kullanıcıyı ve seçili zorluğu tutar, ekranlar arasında geçiş yapar. |
+| `GirisEkrani`, `KayitEkrani` | `arayuz/` | Giriş yapma ve yeni hesap açma. |
+| `MenuEkrani` | `arayuz/ana_menu.py` | Zorluk seçimi ve oyunlara, liderlik tablosuna, profile geçiş. |
+| `ProfilEkrani` | `arayuz/profil_ekrani.py` | Ad soyad ve şifre güncelleme, hesap silme. |
+| `LiderlikEkrani` | `arayuz/liderlik_ekrani.py` | Seçilen oyunun en yüksek 10 skorunu gösterir. |
+| `SudokuEkrani`, `MayinEkrani`, `Oyun2048Ekrani` | `arayuz/` | Oyunların ekranları. Oyun bitince skoru veri tabanına kaydeder. |
+| `HucreButonu`, `SayiButonu` | `arayuz/sudoku_ekrani.py`, `arayuz/mayin_ekrani.py` | Tahtadaki hücre ve sayı butonları, tıklanınca ekrana haber verir. |
+
 ## Kurulum ve çalıştırma
 
 1. Projeyi PyCharm ile açın.
