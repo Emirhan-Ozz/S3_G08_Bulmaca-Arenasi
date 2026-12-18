@@ -31,6 +31,7 @@ class MayinTarlasi(SureliOyun):
             self.acik.append(acik_satiri)
             self.bayraklar.append(bayrak_satiri)
         self.patladi = False
+        self.ilk_tiklama = True
         self.mayinlari_yerlestir()
 
     def mayinlari_yerlestir(self):
@@ -41,6 +42,15 @@ class MayinTarlasi(SureliOyun):
             if not self.mayinlar[satir][sutun]:
                 self.mayinlar[satir][sutun] = True
                 yerlesen += 1
+
+    def mayini_tasi(self, satir, sutun):
+        while True:
+            yeni_satir = random.randint(0, self.boyut - 1)
+            yeni_sutun = random.randint(0, self.boyut - 1)
+            if not self.mayinlar[yeni_satir][yeni_sutun]:
+                self.mayinlar[yeni_satir][yeni_sutun] = True
+                self.mayinlar[satir][sutun] = False
+                return
 
     def komsu_mayin_sayisi(self, satir, sutun):
         sayi = 0
@@ -57,6 +67,10 @@ class MayinTarlasi(SureliOyun):
     def hucre_ac(self, satir, sutun):
         if self.bitti or self.acik[satir][sutun] or self.bayraklar[satir][sutun]:
             return
+        if self.ilk_tiklama:
+            self.ilk_tiklama = False
+            if self.mayinlar[satir][sutun]:
+                self.mayini_tasi(satir, sutun)
         if self.mayinlar[satir][sutun]:
             self.acik[satir][sutun] = True
             self.patladi = True
