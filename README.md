@@ -81,3 +81,47 @@ Tüm sınıflar, özellikleri, metotları ve aralarındaki ilişkiler `sinif_diy
 ## GitHub
 
 https://github.com/Emirhan-Ozz/S3_G08_Bulmaca-Arenasi
+
+## Yapay Zekâ Kullanım Beyanı
+
+Projede yapay zekâ aracı olarak yalnızca **Claude Opus 5.5** kullanıldı. Kullanımı yönergenin 4. bölümündeki katmanlara göre aşağıda belirttik. 
+
+### 1. Arayüz (GUI) 
+
+| Üye | Dosyalar | Kullanım |
+|---|---|---|
+| Emirhan Öz | `main.py`, `ana_menu.py`, `sudoku_ekrani.py` | Ekran kodu Claude yardımıyla yazıldı. |
+| Derin Mühür | `mayin_ekrani.py` | Ekran kodu Claude yardımıyla yazıldı. |
+| Turan Alp Doğan | `giris_ekrani.py`, `kayit_ekrani.py`, `profil_ekrani.py`, `liderlik_ekrani.py`, `oyun_2048_ekrani.py` | Ekran kodu Claude yardımıyla yazıldı. |
+
+Pencere yerleşimi, renkler ve CustomTkinter kullanımı için öneri aldık.
+
+### 2. Python OOP iş mantığı 
+
+| Üye | Dosyalar |
+|---|---|
+| Emirhan Öz | `oyun.py`, `sureli_oyun.py`, `sudoku.py` |
+| Derin Mühür | `skor.py`, `mayin_tarlasi.py` |
+| Turan Alp Doğan | `kullanici.py`, `oyun_2048.py` |
+
+Bu dosyalarda sınıf ve metot yapısını ve oyun kurallarını kendimiz planladık, kodunu da kendimiz yazdık. 
+
+### 3. Veri tabanı 
+
+| Üye | Dosyalar | Kullanım |
+|---|---|---|
+| Derin Mühür | `veritabani.py`, `veritabani.sql` | Tablo tasarımını, SQL sözdizimini ve sorguları kendim yazdım, hata aldığım ve zorlandığım kısımlarda Claude'dan destek aldım.
+
+### 4. Dokümantasyon 
+
+| Üye | İş |
+|---|---|
+| Emirhan Öz | README, sunum |
+| Derin Mühür | README "Veri Tabanı" bölümü, ekran görüntüsü açıklamaları, sunum slaytları |
+| Turan Alp Doğan | Sınıf diyagramı, README "Sınıf Yapısı" bölümü, sunum slaytları |
+
+README metinlerini, sınıf diyagramını ve sunum slaytlarını Claude ile hazırladık, içeriklerini kodla karşılaştırıp kontrol ettik.
+
+### 5. Sunuma hazırlık
+
+Sunumdan önce herkes kendi kodu üzerinde çalıştı ve kendi sınıflarını sunumda anlatabilecek durumdadır.
