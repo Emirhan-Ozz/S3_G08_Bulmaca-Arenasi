@@ -27,6 +27,12 @@ class ProfilEkrani(ctk.CTkFrame):
         guncelle_butonu = ctk.CTkButton(self, text="Bilgileri Güncelle", width=250, command=self.bilgileri_guncelle)
         guncelle_butonu.pack(pady=(20, 10))
 
+        sil_butonu = ctk.CTkButton(self, text="Hesabı Sil", width=250, fg_color="#c0392b", hover_color="#962d22", command=self.hesabi_sil)
+        sil_butonu.pack(pady=10)
+
+        menu_butonu = ctk.CTkButton(self, text="Menüye Dön", width=250, command=self.menuye_don)
+        menu_butonu.pack(pady=10)
+
     def bilgileri_guncelle(self):
         kullanici = self.uygulama.aktif_kullanici
         ad_soyad = self.ad_soyad_girdi.get()
@@ -46,3 +52,15 @@ class ProfilEkrani(ctk.CTkFrame):
         self.sifre_girdi.delete(0, "end")
         self.sifre_tekrar_girdi.delete(0, "end")
         messagebox.showinfo("Bilgi", "Bilgileriniz güncellendi")
+
+    def hesabi_sil(self):
+        cevap = messagebox.askyesno("Hesabı Sil", "Hesabınız ve skorlarınız silinecek. Emin misiniz?")
+        if not cevap:
+            return
+        self.uygulama.veritabani.kullanici_sil(self.uygulama.aktif_kullanici.id)
+        self.uygulama.aktif_kullanici = None
+        messagebox.showinfo("Bilgi", "Hesabınız silindi")
+        self.uygulama.ekran_degistir("giris")
+
+    def menuye_don(self):
+        self.uygulama.ekran_degistir("menu")
