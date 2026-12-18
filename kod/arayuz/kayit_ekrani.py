@@ -40,10 +40,19 @@ class KayitEkrani(ctk.CTkFrame):
             return
         try:
             kullanici = Kullanici(kullanici_adi, sifre, ad_soyad)
+            self.uygulama.veritabani.kullanici_ekle(kullanici.kullanici_adi, kullanici.sifre, kullanici.ad_soyad)
         except Exception as hata:
             messagebox.showerror("Hata", str(hata))
             return
-        messagebox.showinfo("Bilgi", f"{kullanici.ad_soyad}, bilgilerin uygun")
+        messagebox.showinfo("Bilgi", "Kayıt başarılı, giriş yapabilirsiniz")
+        self.temizle()
+        self.uygulama.ekran_degistir("giris")
+
+    def temizle(self):
+        self.ad_soyad_girdi.delete(0, "end")
+        self.kullanici_adi_girdi.delete(0, "end")
+        self.sifre_girdi.delete(0, "end")
+        self.sifre_tekrar_girdi.delete(0, "end")
 
     def girise_don(self):
         self.uygulama.ekran_degistir("giris")
