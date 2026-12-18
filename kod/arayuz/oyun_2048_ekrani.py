@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from tkinter import messagebox
 
 from modeller.oyun_2048 import Oyun2048
 
@@ -88,6 +89,20 @@ class Oyun2048Ekrani(ctk.CTkFrame):
     def hamle(self, yon):
         if self.oyun.hamle_yap(yon):
             self.tahtayi_guncelle()
+            if self.oyun.oyun_bitti_mi():
+                self.oyun_sonu()
+
+    def oyun_sonu(self):
+        self.tuslari_coz()
+        skor = self.oyun.skor_hesapla()
+        try:
+            self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "2048", self.oyun.zorluk, skor, None)
+        except Exception as hata:
+            messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
+        if self.oyun.kazandi_mi():
+            messagebox.showinfo("Oyun Bitti", f"Tebrikler, hedefe ulaştınız\nPuanınız: {skor}")
+        else:
+            messagebox.showinfo("Oyun Bitti", f"Hamle kalmadı\nPuanınız: {skor}")
 
     def sol(self):
         self.hamle("sol")
