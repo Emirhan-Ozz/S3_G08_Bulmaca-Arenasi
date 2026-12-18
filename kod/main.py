@@ -5,6 +5,7 @@ from veritabani.veritabani import VeriTabani
 from arayuz.giris_ekrani import GirisEkrani
 from arayuz.kayit_ekrani import KayitEkrani
 from arayuz.ana_menu import MenuEkrani
+from arayuz.sudoku_ekrani import SudokuEkrani
 
 
 class Uygulama(ctk.CTk):
@@ -29,6 +30,8 @@ class Uygulama(ctk.CTk):
                 yeni_ekran = KayitEkrani(self, self)
             case "menu":
                 yeni_ekran = MenuEkrani(self, self)
+            case "sudoku":
+                yeni_ekran = SudokuEkrani(self, self)
         if yeni_ekran is None:
             messagebox.showinfo("Bilgi", "Bu ekran henüz hazır değil")
             return
