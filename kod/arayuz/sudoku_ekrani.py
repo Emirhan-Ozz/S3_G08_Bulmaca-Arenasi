@@ -34,7 +34,16 @@ class SudokuEkrani(ctk.CTkFrame):
         self.butonlar = []
 
         baslik = ctk.CTkLabel(self, text=f"Sudoku - {self.oyun.zorluk}", font=("Arial", 28, "bold"))
-        baslik.pack(pady=(15, 10))
+        baslik.pack(pady=(15, 5))
+
+        bilgi = ctk.CTkFrame(self, fg_color="transparent")
+        bilgi.pack(pady=(0, 5))
+        self.sure_yazisi = ctk.CTkLabel(bilgi, text="Süre: 00:00", width=140)
+        self.sure_yazisi.grid(row=0, column=0, padx=10)
+        self.hata_yazisi = ctk.CTkLabel(bilgi, text="Hata: 0", width=100)
+        self.hata_yazisi.grid(row=0, column=1, padx=10)
+        self.ipucu_butonu = ctk.CTkButton(bilgi, text=f"İpucu ({self.oyun.ipucu_hakki})", width=120, command=self.ipucu_al)
+        self.ipucu_butonu.grid(row=0, column=2, padx=10)
 
         tahta = ctk.CTkFrame(self, fg_color="transparent")
         tahta.pack()
@@ -65,6 +74,7 @@ class SudokuEkrani(ctk.CTkFrame):
 
         self.tahtayi_guncelle()
         self.oyun.baslat()
+        self.sure_guncelle()
 
     def tahtayi_guncelle(self):
         for satir in range(9):
@@ -98,8 +108,41 @@ class SudokuEkrani(ctk.CTkFrame):
             messagebox.showerror("Hata", str(hata))
             return
         if not sonuc:
+            self.hata_yazisi.configure(text=f"Hata: {self.oyun.hata_sayisi}")
             messagebox.showerror("Hata", f"{sayi} buraya uymuyor")
         self.tahtayi_guncelle()
+        self.bitis_kontrol()
+
+    def ipucu_al(self):
+        try:
+            hucre = self.oyun.ipucu_al()
+        except Exception as hata:
+            messagebox.showerror("Hata", str(hata))
+            return
+        if hucre is None:
+            return
+        self.secili = None
+        self.ipucu_butonu.configure(text=f"İpucu ({self.oyun.ipucu_hakki})")
+        self.tahtayi_guncelle()
+        self.bitis_kontrol()
+
+    def sure_guncelle(self):
+        if not self.winfo_exists() or self.oyun.bitti:
+            return
+        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
+        self.after(1000, self.sure_guncelle)
+
+    def bitis_kontrol(self):
+        if not self.oyun.bitti:
+            return
+        puan = self.oyun.skor_hesapla()
+        sure = self.oyun.gecen_sure()
+        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
+        try:
+            self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "Sudoku", self.oyun.zorluk, puan, sure)
+        except Exception as hata:
+            messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
+        messagebox.showinfo("Tebrikler", f"Sudoku'yu çözdünüz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}")
 
     def menuye_don(self):
         self.uygulama.ekran_degistir("menu")
