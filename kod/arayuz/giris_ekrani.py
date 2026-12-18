@@ -1,6 +1,8 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
+from modeller.kullanici import Kullanici
+
 
 class GirisEkrani(ctk.CTkFrame):
     def __init__(self, master, uygulama):
@@ -28,7 +30,17 @@ class GirisEkrani(ctk.CTkFrame):
         if kullanici_adi == "" or sifre == "":
             messagebox.showerror("Hata", "Kullanıcı adı ve şifre boş bırakılamaz")
             return
-        messagebox.showinfo("Bilgi", f"Hoş geldin {kullanici_adi}")
+        satir = self.uygulama.veritabani.giris_kontrol(kullanici_adi, sifre)
+        if satir is None:
+            messagebox.showerror("Hata", "Kullanıcı adı veya şifre hatalı")
+            return
+        self.uygulama.aktif_kullanici = Kullanici(satir[1], satir[2], satir[3], satir[0])
+        self.temizle()
+        self.uygulama.ekran_degistir("menu")
+
+    def temizle(self):
+        self.kullanici_adi_girdi.delete(0, "end")
+        self.sifre_girdi.delete(0, "end")
 
     def kayit_ekranina_git(self):
         self.uygulama.ekran_degistir("kayit")
