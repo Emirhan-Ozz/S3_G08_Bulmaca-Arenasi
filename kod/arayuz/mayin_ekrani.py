@@ -53,8 +53,11 @@ class MayinEkrani(ctk.CTkFrame):
         self.sure_guncelle()
 
     def hucre_tiklandi(self, satir, sutun):
+        if self.oyun.bitti:
+            return
         self.oyun.hucre_ac(satir, sutun)
         self.tahtayi_guncelle()
+        self.bitis_kontrol()
 
     def bayrak_tiklandi(self, satir, sutun):
         self.oyun.bayrak_koy(satir, sutun)
@@ -90,6 +93,20 @@ class MayinEkrani(ctk.CTkFrame):
             return
         self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
         self.after(1000, self.sure_guncelle)
+
+    def bitis_kontrol(self):
+        if not self.oyun.oyun_bitti_mi():
+            return
+        if not self.oyun.kazandi_mi():
+            messagebox.showinfo("Oyun Bitti", f"Mayına bastınız!\nSüre: {self.oyun.sure_yazisi()}")
+            return
+        puan = self.oyun.skor_hesapla()
+        sure = self.oyun.gecen_sure()
+        try:
+            self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "Mayın Tarlası", self.oyun.zorluk, puan, sure)
+        except Exception as hata:
+            messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
+        messagebox.showinfo("Tebrikler", f"Tüm mayınları buldunuz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}")
 
     def menuye_don(self):
         self.uygulama.ekran_degistir("menu")
