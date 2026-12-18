@@ -6,6 +6,10 @@ from arayuz.giris_ekrani import GirisEkrani
 from arayuz.kayit_ekrani import KayitEkrani
 from arayuz.ana_menu import MenuEkrani
 from arayuz.sudoku_ekrani import SudokuEkrani
+from arayuz.mayin_ekrani import MayinEkrani
+from arayuz.oyun_2048_ekrani import Oyun2048Ekrani
+from arayuz.liderlik_ekrani import LiderlikEkrani
+from arayuz.profil_ekrani import ProfilEkrani
 
 
 class Uygulama(ctk.CTk):
@@ -32,6 +36,14 @@ class Uygulama(ctk.CTk):
                 yeni_ekran = MenuEkrani(self, self)
             case "sudoku":
                 yeni_ekran = SudokuEkrani(self, self)
+            case "mayin":
+                yeni_ekran = MayinEkrani(self, self)
+            case "2048":
+                yeni_ekran = Oyun2048Ekrani(self, self)
+            case "liderlik":
+                yeni_ekran = LiderlikEkrani(self, self)
+            case "profil":
+                yeni_ekran = ProfilEkrani(self, self)
         if yeni_ekran is None:
             messagebox.showinfo("Bilgi", "Bu ekran henüz hazır değil")
             return
