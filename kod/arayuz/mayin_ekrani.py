@@ -50,12 +50,46 @@ class MayinEkrani(ctk.CTkFrame):
         menu_butonu.pack(pady=10)
 
         self.oyun.baslat()
+        self.sure_guncelle()
 
     def hucre_tiklandi(self, satir, sutun):
-        pass
+        self.oyun.hucre_ac(satir, sutun)
+        self.tahtayi_guncelle()
 
     def bayrak_tiklandi(self, satir, sutun):
-        pass
+        self.oyun.bayrak_koy(satir, sutun)
+        self.tahtayi_guncelle()
+
+    def tahtayi_guncelle(self):
+        bayrak_sayisi = 0
+        for satir in range(self.oyun.boyut):
+            for sutun in range(self.oyun.boyut):
+                buton = self.butonlar[satir][sutun]
+                if self.oyun.patladi and self.oyun.mayinlar[satir][sutun]:
+                    buton.configure(text="*", fg_color="#b91c1c")
+                elif self.oyun.acik[satir][sutun]:
+                    sayi = self.oyun.komsu_mayin_sayisi(satir, sutun)
+                    if sayi == 0:
+                        buton.configure(text="", fg_color="gray30")
+                    else:
+                        buton.configure(text=str(sayi), fg_color="gray30")
+                elif self.oyun.bayraklar[satir][sutun]:
+                    buton.configure(text="F", fg_color="#d97706")
+                else:
+                    buton.configure(text="", fg_color="#1f6aa5")
+                if self.oyun.bayraklar[satir][sutun]:
+                    bayrak_sayisi += 1
+        kalan = self.oyun.mayin_sayisi - bayrak_sayisi
+        self.bayrak_yazisi.configure(text=f"Kalan Bayrak: {kalan}")
+        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
+
+    def sure_guncelle(self):
+        if not self.winfo_exists():
+            return
+        if self.oyun.bitti:
+            return
+        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
+        self.after(1000, self.sure_guncelle)
 
     def menuye_don(self):
         self.uygulama.ekran_degistir("menu")
