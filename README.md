@@ -34,6 +34,21 @@ Kullanıcılar hesap açıp giriş yapar, ana menüden zorluk seçer ve üç bul
 - Arayüz: CustomTkinter
 - Veri tabanı: SQLite (`bulmaca_arenasi.db`, ilk çalıştırmada kendisi oluşur)
 
+## Veri Tabanı
+
+Veri tabanında 3 tablo var. Tabloların SQL kodu, örnek veriler ve uygulamanın kullandığı sorgular `veritabani.sql` dosyasındadır.
+
+| Tablo | Alanlar | Açıklama |
+|---|---|---|
+| `kullanicilar` | `id` (PK), `kullanici_adi` (benzersiz), `sifre`, `ad_soyad` | Kayıtlı kullanıcılar |
+| `oyunlar` | `id` (PK), `ad` (benzersiz) | Sudoku, Mayın Tarlası, 2048 |
+| `skorlar` | `id` (PK), `kullanici_id` (FK), `oyun_id` (FK), `zorluk`, `puan`, `sure`, `tarih` | Bitirilen oyunların skorları |
+
+İlişkiler:
+
+- `skorlar.kullanici_id` → `kullanicilar.id`: bir kullanıcının birden çok skoru olabilir. Kullanıcı silinince skorları da silinir (`ON DELETE CASCADE`).
+- `skorlar.oyun_id` → `oyunlar.id`: bir oyunun birden çok skoru olabilir.
+
 ## Kurulum ve çalıştırma
 
 1. Projeyi PyCharm ile açın.
