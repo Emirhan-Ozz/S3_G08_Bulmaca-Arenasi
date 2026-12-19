@@ -100,9 +100,12 @@ class Oyun2048Ekrani(ctk.CTkFrame):
         except Exception as hata:
             messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
         if self.oyun.kazandi_mi():
-            messagebox.showinfo("Oyun Bitti", f"Tebrikler, hedefe ulaştınız\nPuanınız: {skor}")
+            mesaj = f"Tebrikler, hedefe ulaştınız\nPuanınız: {skor}"
         else:
-            messagebox.showinfo("Oyun Bitti", f"Hamle kalmadı\nPuanınız: {skor}")
+            mesaj = f"Hamle kalmadı\nPuanınız: {skor}"
+        cevap = messagebox.askyesno("Oyun Bitti", mesaj + "\n\nTekrar oynamak ister misiniz?")
+        if cevap:
+            self.uygulama.ekran_degistir("2048")
 
     def sol(self):
         self.hamle("sol")
