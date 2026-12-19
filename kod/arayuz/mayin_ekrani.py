@@ -65,19 +65,29 @@ class MayinEkrani(ctk.CTkFrame):
 
     def tahtayi_guncelle(self):
         bayrak_sayisi = 0
+        sayi_renkleri = {
+            1: "#60a5fa",
+            2: "#4ade80",
+            3: "#f87171",
+            4: "#c084fc",
+            5: "#fb923c",
+            6: "#2dd4bf",
+            7: "#f9fafb",
+            8: "#9ca3af"
+        }
         for satir in range(self.oyun.boyut):
             for sutun in range(self.oyun.boyut):
                 buton = self.butonlar[satir][sutun]
                 if self.oyun.patladi and self.oyun.mayinlar[satir][sutun]:
-                    buton.configure(text="*", fg_color="#b91c1c")
+                    buton.configure(text="*", fg_color="#b91c1c", text_color="white")
                 elif self.oyun.acik[satir][sutun]:
                     sayi = self.oyun.komsu_mayin_sayisi(satir, sutun)
                     if sayi == 0:
-                        buton.configure(text="", fg_color="gray30")
+                        buton.configure(text="", fg_color="gray25", hover_color="gray25")
                     else:
-                        buton.configure(text=str(sayi), fg_color="gray30")
+                        buton.configure(text=str(sayi), fg_color="gray25", hover_color="gray25", text_color=sayi_renkleri[sayi])
                 elif self.oyun.bayraklar[satir][sutun]:
-                    buton.configure(text="F", fg_color="#d97706")
+                    buton.configure(text="F", fg_color="#d97706", text_color="white")
                 else:
                     buton.configure(text="", fg_color="#1f6aa5")
                 if self.oyun.bayraklar[satir][sutun]:
@@ -98,7 +108,9 @@ class MayinEkrani(ctk.CTkFrame):
         if not self.oyun.oyun_bitti_mi():
             return
         if not self.oyun.kazandi_mi():
-            messagebox.showinfo("Oyun Bitti", f"Mayına bastınız!\nSüre: {self.oyun.sure_yazisi()}")
+            cevap = messagebox.askyesno("Oyun Bitti", f"Mayına bastınız!\nSüre: {self.oyun.sure_yazisi()}\n\nTekrar oynamak ister misiniz?")
+            if cevap:
+                self.uygulama.ekran_degistir("mayin")
             return
         puan = self.oyun.skor_hesapla()
         sure = self.oyun.gecen_sure()
@@ -106,7 +118,9 @@ class MayinEkrani(ctk.CTkFrame):
             self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "Mayın Tarlası", self.oyun.zorluk, puan, sure)
         except Exception as hata:
             messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
-        messagebox.showinfo("Tebrikler", f"Tüm mayınları buldunuz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}")
+        cevap = messagebox.askyesno("Tebrikler", f"Tüm mayınları buldunuz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}\n\nTekrar oynamak ister misiniz?")
+        if cevap:
+            self.uygulama.ekran_degistir("mayin")
 
     def menuye_don(self):
         self.uygulama.ekran_degistir("menu")
