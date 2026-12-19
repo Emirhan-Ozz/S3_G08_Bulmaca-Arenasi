@@ -57,7 +57,11 @@ class ProfilEkrani(ctk.CTkFrame):
         cevap = messagebox.askyesno("Hesabı Sil", "Hesabınız ve skorlarınız silinecek. Emin misiniz?")
         if not cevap:
             return
-        self.uygulama.veritabani.kullanici_sil(self.uygulama.aktif_kullanici.id)
+        try:
+            self.uygulama.veritabani.kullanici_sil(self.uygulama.aktif_kullanici.id)
+        except Exception as hata:
+            messagebox.showerror("Hata", f"Hesap silinemedi: {hata}")
+            return
         self.uygulama.aktif_kullanici = None
         messagebox.showinfo("Bilgi", "Hesabınız silindi")
         self.uygulama.ekran_degistir("giris")
