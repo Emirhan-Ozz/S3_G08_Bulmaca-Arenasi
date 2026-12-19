@@ -3,6 +3,12 @@ import time
 from modeller.oyun import Oyun
 
 
+def sure_yazisi_yap(sure):
+    dakika = sure // 60
+    saniye = sure % 60
+    return f"{dakika:02d}:{saniye:02d}"
+
+
 class SureliOyun(Oyun):
     def __init__(self, ad, zorluk, kullanici_id):
         super().__init__(ad, zorluk, kullanici_id)
@@ -26,7 +32,4 @@ class SureliOyun(Oyun):
         return int(self.bitis - self.baslangic)
 
     def sure_yazisi(self):
-        sure = self.gecen_sure()
-        dakika = sure // 60
-        saniye = sure % 60
-        return f"{dakika:02d}:{saniye:02d}"
+        return sure_yazisi_yap(self.gecen_sure())
