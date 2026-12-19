@@ -40,7 +40,7 @@ class SudokuEkrani(ctk.CTkFrame):
         bilgi.pack(pady=(0, 5))
         self.sure_yazisi = ctk.CTkLabel(bilgi, text="Süre: 00:00", width=140)
         self.sure_yazisi.grid(row=0, column=0, padx=10)
-        self.hata_yazisi = ctk.CTkLabel(bilgi, text="Hata: 0", width=100)
+        self.hata_yazisi = ctk.CTkLabel(bilgi, text="Hata: 0", width=260)
         self.hata_yazisi.grid(row=0, column=1, padx=10)
         self.ipucu_butonu = ctk.CTkButton(bilgi, text=f"İpucu ({self.oyun.ipucu_hakki})", width=120, command=self.ipucu_al)
         self.ipucu_butonu.grid(row=0, column=2, padx=10)
@@ -85,10 +85,23 @@ class SudokuEkrani(ctk.CTkFrame):
                     buton.configure(text="")
                 else:
                     buton.configure(text=str(sayi))
+                ayni_bolge = False
+                if self.secili is not None:
+                    secili_satir = self.secili[0]
+                    secili_sutun = self.secili[1]
+                    if satir == secili_satir or sutun == secili_sutun:
+                        ayni_bolge = True
+                    if satir // 3 == secili_satir // 3 and sutun // 3 == secili_sutun // 3:
+                        ayni_bolge = True
                 if [satir, sutun] not in self.oyun.bos_hucreler:
-                    buton.configure(fg_color="gray25")
+                    if ayni_bolge:
+                        buton.configure(fg_color="gray35")
+                    else:
+                        buton.configure(fg_color="gray25")
                 elif self.secili == [satir, sutun]:
                     buton.configure(fg_color="#d97706")
+                elif ayni_bolge:
+                    buton.configure(fg_color="#3b8ed0")
                 else:
                     buton.configure(fg_color="#1f6aa5")
 
@@ -108,8 +121,9 @@ class SudokuEkrani(ctk.CTkFrame):
             messagebox.showerror("Hata", str(hata))
             return
         if not sonuc:
-            self.hata_yazisi.configure(text=f"Hata: {self.oyun.hata_sayisi}")
-            messagebox.showerror("Hata", f"{sayi} buraya uymuyor")
+            self.hata_yazisi.configure(text=f"Hata: {self.oyun.hata_sayisi}  ·  {sayi} buraya uymuyor", text_color="#ef4444")
+        else:
+            self.hata_yazisi.configure(text=f"Hata: {self.oyun.hata_sayisi}", text_color=("gray14", "gray84"))
         self.tahtayi_guncelle()
         self.bitis_kontrol()
 
@@ -142,7 +156,9 @@ class SudokuEkrani(ctk.CTkFrame):
             self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "Sudoku", self.oyun.zorluk, puan, sure)
         except Exception as hata:
             messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
-        messagebox.showinfo("Tebrikler", f"Sudoku'yu çözdünüz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}")
+        cevap = messagebox.askyesno("Tebrikler", f"Sudoku'yu çözdünüz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}\n\nTekrar oynamak ister misiniz?")
+        if cevap:
+            self.uygulama.ekran_degistir("sudoku")
 
     def menuye_don(self):
         self.uygulama.ekran_degistir("menu")
