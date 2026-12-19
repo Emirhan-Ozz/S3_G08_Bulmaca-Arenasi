@@ -8,30 +8,39 @@ class ProfilEkrani(ctk.CTkFrame):
         self.uygulama = uygulama
         kullanici = self.uygulama.aktif_kullanici
 
-        baslik = ctk.CTkLabel(self, text="Profil", font=("Arial", 28, "bold"))
-        baslik.pack(pady=(40, 10))
+        baslik = ctk.CTkLabel(self, text="Profil", font=("Arial", 32, "bold"))
+        baslik.pack(pady=(40, 5))
 
-        kullanici_adi_yazisi = ctk.CTkLabel(self, text=f"Kullanıcı adı: {kullanici.kullanici_adi}", font=("Arial", 16))
+        kullanici_adi_yazisi = ctk.CTkLabel(self, text=f"Kullanıcı adı: {kullanici.kullanici_adi}", font=("Arial", 15), text_color="gray55")
         kullanici_adi_yazisi.pack(pady=(0, 20))
 
-        self.ad_soyad_girdi = ctk.CTkEntry(self, placeholder_text="Ad soyad", width=250)
+        kart = ctk.CTkFrame(self, corner_radius=15)
+        kart.pack()
+
+        ad_soyad_yazisi = ctk.CTkLabel(kart, text="Ad soyad", anchor="w")
+        ad_soyad_yazisi.pack(fill="x", padx=40, pady=(20, 0))
+
+        self.ad_soyad_girdi = ctk.CTkEntry(kart, placeholder_text="Ad soyad", width=260, height=36)
         self.ad_soyad_girdi.insert(0, kullanici.ad_soyad)
-        self.ad_soyad_girdi.pack(pady=10)
+        self.ad_soyad_girdi.pack(padx=40, pady=(2, 8))
 
-        self.sifre_girdi = ctk.CTkEntry(self, placeholder_text="Yeni şifre (boşsa değişmez)", show="*", width=250)
-        self.sifre_girdi.pack(pady=10)
+        sifre_yazisi = ctk.CTkLabel(kart, text="Yeni şifre", anchor="w")
+        sifre_yazisi.pack(fill="x", padx=40, pady=(4, 0))
 
-        self.sifre_tekrar_girdi = ctk.CTkEntry(self, placeholder_text="Yeni şifre tekrar", show="*", width=250)
-        self.sifre_tekrar_girdi.pack(pady=10)
+        self.sifre_girdi = ctk.CTkEntry(kart, placeholder_text="Boş bırakırsan değişmez", show="*", width=260, height=36)
+        self.sifre_girdi.pack(padx=40, pady=(2, 8))
 
-        guncelle_butonu = ctk.CTkButton(self, text="Bilgileri Güncelle", width=250, command=self.bilgileri_guncelle)
-        guncelle_butonu.pack(pady=(20, 10))
+        self.sifre_tekrar_girdi = ctk.CTkEntry(kart, placeholder_text="Yeni şifre tekrar", show="*", width=260, height=36)
+        self.sifre_tekrar_girdi.pack(padx=40, pady=8)
 
-        sil_butonu = ctk.CTkButton(self, text="Hesabı Sil", width=250, fg_color="#c0392b", hover_color="#962d22", command=self.hesabi_sil)
-        sil_butonu.pack(pady=10)
+        guncelle_butonu = ctk.CTkButton(kart, text="Bilgileri Güncelle", width=260, height=36, command=self.bilgileri_guncelle)
+        guncelle_butonu.pack(padx=40, pady=(16, 8))
 
-        menu_butonu = ctk.CTkButton(self, text="Menüye Dön", width=250, command=self.menuye_don)
-        menu_butonu.pack(pady=10)
+        sil_butonu = ctk.CTkButton(kart, text="Hesabı Sil", width=260, height=36, fg_color="#c0392b", hover_color="#962d22", command=self.hesabi_sil)
+        sil_butonu.pack(padx=40, pady=(8, 22))
+
+        menu_butonu = ctk.CTkButton(self, text="Menüye Dön", width=200, fg_color="transparent", border_width=1, text_color=("gray20", "gray85"), command=self.menuye_don)
+        menu_butonu.pack(pady=18)
 
     def bilgileri_guncelle(self):
         kullanici = self.uygulama.aktif_kullanici

@@ -9,22 +9,34 @@ class GirisEkrani(ctk.CTkFrame):
         super().__init__(master)
         self.uygulama = uygulama
 
-        baslik = ctk.CTkLabel(self, text="Bulmaca Arenası", font=("Arial", 28, "bold"))
-        baslik.pack(pady=(40, 30))
+        baslik = ctk.CTkLabel(self, text="Bulmaca Arenası", font=("Arial", 32, "bold"))
+        baslik.pack(pady=(60, 5))
 
-        self.kullanici_adi_girdi = ctk.CTkEntry(self, placeholder_text="Kullanıcı adı", width=250)
-        self.kullanici_adi_girdi.pack(pady=10)
+        alt_baslik = ctk.CTkLabel(self, text="Sudoku  ·  Mayın Tarlası  ·  2048", text_color="gray55")
+        alt_baslik.pack(pady=(0, 25))
 
-        self.sifre_girdi = ctk.CTkEntry(self, placeholder_text="Şifre", show="*", width=250)
-        self.sifre_girdi.pack(pady=10)
+        kart = ctk.CTkFrame(self, corner_radius=15)
+        kart.pack()
 
-        giris_butonu = ctk.CTkButton(self, text="Giriş Yap", width=250, command=self.giris_yap)
-        giris_butonu.pack(pady=(20, 10))
+        kart_basligi = ctk.CTkLabel(kart, text="Giriş Yap", font=("Arial", 20, "bold"))
+        kart_basligi.pack(padx=40, pady=(25, 15))
 
-        kayit_butonu = ctk.CTkButton(self, text="Kayıt Ol", width=250, command=self.kayit_ekranina_git)
-        kayit_butonu.pack(pady=10)
+        self.kullanici_adi_girdi = ctk.CTkEntry(kart, placeholder_text="Kullanıcı adı", width=260, height=36)
+        self.kullanici_adi_girdi.pack(padx=40, pady=8)
 
-    def giris_yap(self):
+        self.sifre_girdi = ctk.CTkEntry(kart, placeholder_text="Şifre", show="*", width=260, height=36)
+        self.sifre_girdi.pack(padx=40, pady=8)
+
+        giris_butonu = ctk.CTkButton(kart, text="Giriş Yap", width=260, height=36, command=self.giris_yap)
+        giris_butonu.pack(padx=40, pady=(18, 8))
+
+        kayit_butonu = ctk.CTkButton(kart, text="Hesabın yok mu? Kayıt Ol", width=260, height=36, fg_color="transparent", border_width=1, text_color=("gray20", "gray85"), command=self.kayit_ekranina_git)
+        kayit_butonu.pack(padx=40, pady=(8, 25))
+
+        self.kullanici_adi_girdi.bind("<Return>", self.giris_yap)
+        self.sifre_girdi.bind("<Return>", self.giris_yap)
+
+    def giris_yap(self, event=None):
         kullanici_adi = self.kullanici_adi_girdi.get().strip()
         sifre = self.sifre_girdi.get()
         if kullanici_adi == "" or sifre == "":

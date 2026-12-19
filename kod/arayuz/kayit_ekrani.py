@@ -9,26 +9,32 @@ class KayitEkrani(ctk.CTkFrame):
         super().__init__(master)
         self.uygulama = uygulama
 
-        baslik = ctk.CTkLabel(self, text="Kayıt Ol", font=("Arial", 28, "bold"))
-        baslik.pack(pady=(40, 30))
+        baslik = ctk.CTkLabel(self, text="Kayıt Ol", font=("Arial", 32, "bold"))
+        baslik.pack(pady=(45, 5))
 
-        self.ad_soyad_girdi = ctk.CTkEntry(self, placeholder_text="Ad soyad", width=250)
-        self.ad_soyad_girdi.pack(pady=10)
+        alt_baslik = ctk.CTkLabel(self, text="Kullanıcı adı 3-15 karakter, şifrede en az bir rakam olmalı", text_color="gray55")
+        alt_baslik.pack(pady=(0, 20))
 
-        self.kullanici_adi_girdi = ctk.CTkEntry(self, placeholder_text="Kullanıcı adı", width=250)
-        self.kullanici_adi_girdi.pack(pady=10)
+        kart = ctk.CTkFrame(self, corner_radius=15)
+        kart.pack()
 
-        self.sifre_girdi = ctk.CTkEntry(self, placeholder_text="Şifre", show="*", width=250)
-        self.sifre_girdi.pack(pady=10)
+        self.ad_soyad_girdi = ctk.CTkEntry(kart, placeholder_text="Ad soyad", width=260, height=36)
+        self.ad_soyad_girdi.pack(padx=40, pady=(25, 8))
 
-        self.sifre_tekrar_girdi = ctk.CTkEntry(self, placeholder_text="Şifre tekrar", show="*", width=250)
-        self.sifre_tekrar_girdi.pack(pady=10)
+        self.kullanici_adi_girdi = ctk.CTkEntry(kart, placeholder_text="Kullanıcı adı", width=260, height=36)
+        self.kullanici_adi_girdi.pack(padx=40, pady=8)
 
-        kayit_butonu = ctk.CTkButton(self, text="Kayıt Ol", width=250, command=self.kayit_ol)
-        kayit_butonu.pack(pady=(20, 10))
+        self.sifre_girdi = ctk.CTkEntry(kart, placeholder_text="Şifre", show="*", width=260, height=36)
+        self.sifre_girdi.pack(padx=40, pady=8)
 
-        geri_butonu = ctk.CTkButton(self, text="Girişe Dön", width=250, command=self.girise_don)
-        geri_butonu.pack(pady=10)
+        self.sifre_tekrar_girdi = ctk.CTkEntry(kart, placeholder_text="Şifre tekrar", show="*", width=260, height=36)
+        self.sifre_tekrar_girdi.pack(padx=40, pady=8)
+
+        kayit_butonu = ctk.CTkButton(kart, text="Kayıt Ol", width=260, height=36, command=self.kayit_ol)
+        kayit_butonu.pack(padx=40, pady=(18, 8))
+
+        geri_butonu = ctk.CTkButton(kart, text="Girişe Dön", width=260, height=36, fg_color="transparent", border_width=1, text_color=("gray20", "gray85"), command=self.girise_don)
+        geri_butonu.pack(padx=40, pady=(8, 25))
 
     def kayit_ol(self):
         ad_soyad = self.ad_soyad_girdi.get()
