@@ -85,6 +85,8 @@ Kayıtlı galibiyetler kolayda 25, ortada 50, zorda 75 XP kazandırır. Günlük
 
 **Gelişim** ekranında yedi günlük XP grafiği, 12 haftalık etkinlik takvimi, oyun serisi, kazanma oranı, oyun bazlı rekorlar ve zorluk önerisi bulunur. **Rozetler** sekmesinde 70 hedefi takip et. **Görünüm** sekmesinden açılan avatarları ve çerçeveleri seç. **Ligler** aynı cihazdaki hesapları pazartesiden veya ayın ilk gününden itibaren kazanılan XP'ye göre sıralar. Aynı XP'ye sahip hesaplar aynı sıradadır.
 
+![Avatarlar ve çerçeveler](belgeler/gorunum.png)
+
 ## Arena Kupası
 
 ![Örnek kupa tablosu](belgeler/kupa.png)
