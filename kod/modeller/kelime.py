@@ -87,6 +87,70 @@ SOZLUK = [
 HARFLER = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ"
 
 
+WORDS = [
+    "DAWN",
+    "FERN",
+    "FOX",
+    "WAVE",
+    "BEAR",
+    "BLUE",
+    "CASTLE",
+    "CROWN",
+    "DIAMOND",
+    "HORSE",
+    "SPARK",
+    "STAR",
+    "OCEAN",
+    "SUNSET",
+    "GLOW",
+    "MOON",
+    "COMET",
+    "RIVER",
+    "PAPER",
+    "PENCIL",
+    "BRUSH",
+    "PAINT",
+    "STONE",
+    "FIELD",
+    "GARDEN",
+    "CITY",
+    "ROAD",
+    "APPLE",
+    "PLUM",
+    "PEAR",
+    "ORANGE",
+    "BIRD",
+    "FROST",
+    "KITE",
+    "WIND",
+    "RAIN",
+    "FOREST",
+    "FLOWER",
+    "MEADOW",
+    "LAKE",
+    "SKY",
+    "LION",
+    "TREE",
+    "WOLF",
+    "KITTY",
+    "TIGER",
+    "MOUSE",
+    "RABBIT",
+    "WHALE",
+    "DOLPHIN",
+    "TURTLE",
+    "SHELL",
+    "DREAM",
+    "CORAL",
+    "ISLAND",
+    "CLOUD",
+    "SNOW",
+    "BREEZE",
+    "PLANET",
+    "MAPLE",
+]
+
+
 class KelimeAvi(Bulmaca):
     isim = "Kelime Avı"
 
@@ -96,7 +160,7 @@ class KelimeAvi(Bulmaca):
         yonler = ((0, 1), (1, 0), (1, 1), (1, -1), (0, -1), (-1, 0), (-1, -1), (-1, 1))[
             : (2, 4, 8)[self.seviye]
         ]
-        uygun = [s for s in SOZLUK if len(s) <= self.n]
+        uygun = [s for s in (WORDS if self.ingilizce else SOZLUK) if len(s) <= self.n]
         self.bulunan = {}
         self.bas = None
         self.ipucu = 3
@@ -125,7 +189,10 @@ class KelimeAvi(Bulmaca):
                     self.tahta[x] = h
             if len(self.yerler) == adet:
                 break
-        self.tahta = [h or self.rng.choice(HARFLER) for h in self.tahta]
+        self.tahta = [
+            h or self.rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ" if self.ingilizce else HARFLER)
+            for h in self.tahta
+        ]
 
     def hamle_yap(self, x):
         self.mesaj = ""

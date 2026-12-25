@@ -114,7 +114,7 @@ class Arayuz(unittest.TestCase):
             self.assertEqual(app.durum, "son", app.oyun.ad)
             self.assertTrue(app.kaydedildi)
         app.git("istatistik")
-        self.assertEqual(len(app.veri["rozet"]), 50)
+        self.assertEqual(len(app.veri["rozet"]), 70)
         self.assertEqual(len(app.veri["rows"]), 20)
         for i in range(6):
             app.filtre("sekme", i)

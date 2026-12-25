@@ -9,8 +9,10 @@ from tkinter import messagebox
 
 import customtkinter as ctk
 from arayuz.ana_menu import MenuEkrani
+from arayuz.atolye import Atolye
 from arayuz.ayarlar import Ayarlar
 from arayuz.gelisim import Gelisim
+from arayuz.guncelle import Guncelle
 from arayuz.liderlik_ekrani import LiderlikEkrani
 from arayuz.oyun_ekrani import OyunEkrani
 from arayuz.profil_ekrani import ProfilEkrani
@@ -31,11 +33,27 @@ def dosya():
 
 
 class Uygulama(
-    Tuval, MenuEkrani, ProfilEkrani, LiderlikEkrani, OyunEkrani, Gelisim, Ayarlar, Rekabet, ctk.CTk
+    Tuval,
+    Atolye,
+    Guncelle,
+    MenuEkrani,
+    ProfilEkrani,
+    LiderlikEkrani,
+    OyunEkrani,
+    Gelisim,
+    Ayarlar,
+    Rekabet,
+    ctk.CTk,
 ):
     def __init__(self, path=None):
         super().__init__()
-        self.title("Bulmaca Arenası 2.0")
+        self.title("Bulmaca Arenası 3.0")
+        self.yarim = set()
+        self.en = self.kontrast = self.otomatik = self.mesgul = False
+        self.guncel_bilgi = ""
+        self.son_kayit = time.monotonic()
+        self.acilis = path is None
+        self.ilk_an = time.monotonic()
         self.db = VeriTabani(path or dosya())
         self.ayar = Path(path or dosya()).with_name("ayarlar.json") if path != ":memory:" else None
         self.stil = self.grup = self.sekme = self.rmod = self.donem_lig = 0
@@ -54,6 +72,9 @@ class Uygulama(
         if self.ayar and self.ayar.is_file():
             try:
                 data = json.loads(self.ayar.read_text(encoding="utf8"))
+                self.en = bool(data.get("en"))
+                self.kontrast = bool(data.get("kontrast"))
+                self.otomatik = bool(data.get("otomatik"))
                 self.acik = bool(data["acik"])
                 self.ses_duzeyi = max(0, min(100, int(data.get("ses_duzeyi", 30))))
                 self.stil = int(data.get("stil", 0)) % 5
@@ -61,7 +82,7 @@ class Uygulama(
                 self.efekt = bool(data.get("efekt", True))
                 self.parca = str(data.get("parca", ""))
                 self.misafir_fav = {
-                    int(i) for i in data.get("fav", []) if str(i).isdigit() and 0 <= int(i) < 20
+                    int(i) for i in data.get("fav", []) if str(i).isdigit() and 0 <= int(i) < 30
                 }
                 self.seviye = int(data["seviye"]) % 3
             except (OSError, ValueError, KeyError, TypeError):
@@ -87,8 +108,16 @@ class Uygulama(
         tk.Wm.wm_geometry(self, f"{w}x{h}+{(sw - w) // 2}+{max(10, (sh - h) // 2 - 35)}")
         tk.Wm.wm_minsize(self, min(840, w), min(560, h))
         self.after(250, self.saat)
+        if self.otomatik:
+            self.after(2100, self.guncelle)
+        if self.acilis:
+            self.after(950 if self.hareket else 50, self.hazir)
         self.after(100, self.canlandir)
         self.bind("<F11>", lambda e: self.ekran_tus())
+
+    def hazir(self):
+        self.acilis = False
+        self.ciz()
 
     @property
     def uid(self):
@@ -110,6 +139,9 @@ class Uygulama(
         self.ciz()
 
     def git(self, s):
+        self.acilis = False
+        if self.sayfa == "oyun" and s != "oyun" and not self.ara_kayit():
+            return
         if self.sayfa == "rekabet" and s == "liste" and "ad0" in self.girdiler:
             self.adlar = [self.girdiler["ad" + str(j)].get() for j in range(2)]
         elif s != "rekabet" or self.sayfa != "liste":
@@ -138,12 +170,20 @@ class Uygulama(
     def ciz(self):
         self.temizle()
         self.max_no = 0
-        if self.sayfa == "oyun":
+        if self.acilis:
+            self.gorsel("arena", 0, 0, 1200, 800)
+            self.kutu(330, 253, 540, 294, "#101329", 28, "#7567ac")
+            self.gorsel("logo", 557, 278, 86, 86)
+            self.yazi(600, 415, "Bulmaca Arenası", 38, "white", 2, "center")
+            self.yazi(600, 481, "3.0    /    30 oyun", 18, "#69ebd6", 1, "center")
+        elif self.sayfa == "oyun":
             self.oyun_ciz()
         else:
             self.ust()
             {
                 "menu": self.menu,
+                "sistem": self.sistem,
+                "antrenman": self.antrenman,
                 "liderlik": self.liderlik,
                 "istatistik": self.gelisim,
                 "rekabet": self.rekabet,
@@ -155,6 +195,15 @@ class Uygulama(
         self.bitir_cizim()
 
     def tus(self, e):
+        if self.acilis:
+            self.hazir()
+            return
+        if e.keysym == "F1" and self.sayfa == "oyun":
+            self.koc()
+            return
+        if e.keysym == "F2" and self.sayfa == "menu":
+            self.git("antrenman")
+            return
         if e.keysym == "Escape" and self.sayfa != "oyun":
             self.git("menu")
         elif isinstance(e.widget, tk.Entry):
@@ -169,7 +218,7 @@ class Uygulama(
             self.oyun_tusu(key)
 
     def teker(self, e):
-        if self.sayfa in ("menu", "liderlik", "istatistik") and self.max_no:
+        if self.sayfa in ("menu", "liderlik", "istatistik", "liste") and self.max_no:
             self.ayarla("no", max(0, min(self.max_no, self.no + (-1 if e.delta > 0 else 1))))
 
     def saat(self):
@@ -178,14 +227,20 @@ class Uygulama(
             self.ciz()
         if self.sayfa == "oyun" and self.durum == "oyna" and not self.sure_kontrol():
             self.cv.itemconfigure(self.zaman_id, text=self.zaman())
+            if self.normal() and time.monotonic() - self.son_kayit >= 5:
+                self.ara_kayit()
         self.after(250, self.saat)
 
     def kapat(self):
         if self.sayfa == "oyun" and self.durum != "son":
             if self.durum == "oyna":
                 self.dur()
-            if not messagebox.askyesno(
-                "Çıkış", "Bu tur kaydedilmeyecek. Çıkmak istiyor musun?", parent=self
+            if self.normal() and not self.ara_kayit():
+                return
+            if not self.normal() and not messagebox.askyesno(
+                self.tr("Çıkış"),
+                self.tr("Bu tur kaydedilmeyecek. Çıkmak istiyor musun?"),
+                parent=self,
             ):
                 return
         if self.ayar:
@@ -194,6 +249,9 @@ class Uygulama(
                     json.dumps(
                         {
                             "acik": self.acik,
+                            "en": self.en,
+                            "kontrast": self.kontrast,
+                            "otomatik": self.otomatik,
                             "seviye": self.seviye,
                             "stil": self.stil,
                             "hareket": self.hareket,
@@ -213,6 +271,9 @@ class Uygulama(
         from arayuz.tuval import resim
 
         resim.cache_clear()
+        # Bu pencereye ait saat ve animasyonlar yeni bir Tk oturumuna taşınmasın.
+        for job in self.tk.splitlist(self.tk.call("after", "info")):
+            self.after_cancel(job)
         self.destroy()
 
 

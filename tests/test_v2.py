@@ -85,8 +85,8 @@ def bitir(i, g, oyna):
 
 class ArenaIki(unittest.TestCase):
     def test_yeni_tahtalar(self):
-        self.assertEqual(len(KATALOG), 20)
-        for i, k in enumerate(KATALOG[9:], 9):
+        self.assertEqual(len(KATALOG), 30)
+        for i, k in enumerate(KATALOG[9:20], 9):
             for z in ZORLUKLAR:
                 for seed in range(3):
                     with self.subTest(ad=k.ad, z=z, seed=seed):
@@ -118,7 +118,7 @@ class ArenaIki(unittest.TestCase):
 
     def test_kod(self):
         self.assertEqual(kod_oku("ba2-20-3-00s1gn"), (19, 2, "BA2-20-3-00S1GN"))
-        for s in ["BA2-21-1-AAAAAA", "BA2-00-3-123456", "BA2-01-9-123456", ""]:
+        for s in ["BA2-31-1-AAAAAA", "BA2-00-3-123456", "BA2-01-9-123456", ""]:
             with self.assertRaises(ValueError):
                 kod_oku(s)
 

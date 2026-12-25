@@ -54,12 +54,26 @@ KALE DERE MASA KAYA İNCİ GECE YOLU İPEK GRİP SARI OYUN KEDİ ELMA KAPI KULE 
 )
 
 
+EN_POOL = (
+    "WAVE BEAR BLUE KING LAKE TREE DOOR MOON BOOK LION BIRD MOSS KITE FISH ROSE WIND FROG PEAR RAIN ROCK",
+    "CROWN HORSE HOUSE RIVER FIELD CLOUD APPLE STONE WATER TIGER BEACH PAPER BRUSH PLANT GHOST PEACH TRAIN NIGHT QUEEN",
+    "CASTLE SUNSET GARDEN PENCIL PLANET FOREST TURTLE ISLAND BRIDGE ROCKET ORANGE RABBIT FLOWER WINTER SPRING BREEZE",
+)
+
+
 class Tahmin(Bulmaca):
     isim = "Kelime Tahmini"
 
     def kur(self):
         self.n = self.seviye + 4
-        self.hedef = self.rng.choice([k for k in HAVUZ[self.seviye].split() if len(k) == self.n])
+        self.harfler = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if self.ingilizce else HARFLER
+        self.hedef = self.rng.choice(
+            [
+                k
+                for k in (EN_POOL if self.ingilizce else HAVUZ)[self.seviye].split()
+                if len(k) == self.n
+            ]
+        )
         self.yazi = ""
         self.gecmis = []
         self.mesaj = ""
@@ -85,7 +99,7 @@ class Tahmin(Bulmaca):
             self.yazi = ""
             if self.hamle == self.limit:
                 self.bitir()
-        elif len(t) == 1 and t in HARFLER and len(self.yazi) < self.n:
+        elif len(t) == 1 and t in self.harfler and len(self.yazi) < self.n:
             self.yazi += t
 
     def kazandi_mi(self):

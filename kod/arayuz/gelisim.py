@@ -82,7 +82,7 @@ class Gelisim:
                 ("Galibiyet", wins),
                 ("Kazanma", f"%{round(100 * wins / n)}" if n else "—"),
                 ("Günlük seri", d["seri"]),
-                ("Rozet", str(sum(a >= b for _, _, a, b, _ in d["rozet"])) + " / 50"),
+                ("Rozet", str(sum(a >= b for _, _, a, b, _ in d["rozet"])) + " / 70"),
             ]
         ):
             x = 60 + j * 218
@@ -152,9 +152,12 @@ class Gelisim:
 
     def oyun_ozeti(self):
         ozet = {r["ad"]: r for r in self.db.ozet(self.uid)}
+        self.sayfala(len(OYUNLAR), 16, 718)
         for i, ad in enumerate(OYUNLAR):
+            if i // 16 != self.no:
+                continue
             x = 60 + i % 4 * 272
-            y = 220 + i // 4 * 107
+            y = 220 + i % 16 // 4 * 115
             r = ozet[ad]
             self.kutu(x, y, 259, 96, self.panel, 13, self.line)
             self.gorsel("game" + str(i), x + 9, y + 19, 56, 56)
@@ -180,7 +183,7 @@ class Gelisim:
                 1,
                 "e",
             )
-        self.sayfala(50, 10, 761)
+        self.sayfala(len(liste), 10, 761)
 
     def giy(self, k, i):
         setattr(self, k, i)
@@ -190,17 +193,17 @@ class Gelisim:
     def gorunum(self):
         self.yazi(60, 237, "Avatarlar", 22, b=1)
         level = self.veri["level"]
-        for i in range(21):
-            x = 60 + i % 7 * 155
-            y = 269 + i // 7 * 117
-            self.kutu(x, y, 142, 106, self.panel, 12, self.mint if self.ikon == i else self.line)
+        for i in range(31):
+            x = 60 + i % 8 * 136
+            y = 269 + i // 8 * 89
+            self.kutu(x, y, 127, 82, self.panel, 12, self.mint if self.ikon == i else self.line)
             self.gorsel(
-                "game" + str(i - 1) if i else "avatar" + str(self.avatar), x + 39, y + 7, 63, 63
+                "game" + str(i - 1) if i else "avatar" + str(self.avatar), x + 40, y + 4, 47, 47
             )
             acik = level >= i
             self.yazi(
-                x + 71,
-                y + 87,
+                x + 63,
+                y + 65,
                 "Seçili" if self.ikon == i else "Seç" if acik else f"Seviye {i}",
                 14,
                 self.mint if acik else self.muted,
@@ -208,7 +211,7 @@ class Gelisim:
                 "center",
             )
             if acik:
-                self.alan(x, y, 142, 106, lambda i=i: self.giy("ikon", i))
+                self.alan(x, y, 127, 82, lambda i=i: self.giy("ikon", i))
         self.yazi(60, 646, "Çerçeveler", 22, b=1)
         for i, c in enumerate([self.muted, self.mint, self.purple, self.gold, self.red]):
             x = 60 + i * 218

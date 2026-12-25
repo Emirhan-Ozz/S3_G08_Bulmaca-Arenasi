@@ -108,6 +108,15 @@ class Tuval:
     def px(self, n):
         return max(1, round(n * self.oran))
 
+    def tr(self, s):
+        if not self.en or not isinstance(s, str) or not s:
+            return s
+        if self.user and s in (self.isim, self.user["ad_soyad"]):
+            return s
+        from .dil import cevir
+
+        return cevir(s)
+
     def temizle(self):
         if self.animasyon:
             self.after_cancel(self.animasyon)
@@ -166,6 +175,33 @@ class Tuval:
                 ],
             ]
         )
+        if self.acik:
+            self.renk += self.renk[:10]
+        if self.kontrast:
+            (
+                self.bg,
+                self.panel,
+                self.alt,
+                self.line,
+                self.fg,
+                self.muted,
+                self.mint,
+                self.gold,
+                self.red,
+                self.purple,
+            ) = (
+                "#000000",
+                "#0b0b12",
+                "#212137",
+                "#ffffff",
+                "#ffffff",
+                "#ffffff",
+                "#69ffcc",
+                "#ffe876",
+                "#ff8099",
+                "#e0caff",
+            )
+            self.renk = [k.renk for k in KATALOG]
         self.cv.configure(bg=self.bg)
         self.cv.delete("all")
         self.alanlar = []
@@ -210,7 +246,7 @@ class Tuval:
 
     def yazi(self, x, y, s, n=16, c=None, b=0, a="w", width=None, **kw):
         f = self.font(self.px(n), b)
-        s = str(s)
+        s = self.tr(str(s))
         if width and f.measure(s) > self.px(width):
             while s and f.measure(s + "…") > self.px(width):
                 s = s[:-1]
@@ -348,7 +384,7 @@ class Tuval:
         self.kutu(x, y, w, h, renk or self.alt, 10)
         c = fg or (INK if renk in [MINT, PURPLE, GOLD, "#ffe298"] else self.fg)
         if icon:
-            tw = self.font(self.px(n), 1).measure(ad) / self.oran
+            tw = self.font(self.px(n), 1).measure(self.tr(ad)) / self.oran
             self.simge(icon, x + w / 2 - tw / 2 - 5, y + h / 2, c, 17)
         self.yazi(x + w / 2 + (12 if icon else 0), y + h / 2 - 1, ad, n, c, 1, "center", w - 12)
         self.alan(x, y, w, h, fn)

@@ -126,5 +126,5 @@ class YeniOyunTesti(unittest.TestCase):
         db.skor_ekle(1, "Sudoku", "Kolay", 1000, 15)
         db.tablolari_olustur()
         db.tablolari_olustur()
-        self.assertEqual(len(db.ozet(1)), 20)
+        self.assertEqual(len(db.ozet(1)), 30)
         self.assertEqual(db.siralama("Sudoku")[0]["puan"], 1000)

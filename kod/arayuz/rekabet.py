@@ -104,7 +104,7 @@ class Rekabet:
         ][self.rmod]
         for j, line in enumerate(aciklama):
             self.yazi(93, 457 + j * 37, line, 17, self.muted)
-        self.yazi(93, 666, "Çevrimdışı   •   Bulmaca Arenası 2.0", 15, self.mint, 1)
+        self.yazi(93, 666, "Çevrimdışı   •   Bulmaca Arenası 3.0", 15, self.mint, 1)
         self.kutu(594, 249, 546, 490, self.panel, 17, self.line)
         i = self.sec_oyun
         self.gorsel("game" + str(i if self.rmod != 2 else 0), 624, 276, 72, 72)

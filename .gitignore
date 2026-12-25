@@ -5,6 +5,7 @@ __pycache__/
 *.db
 deneme.py
 *.db-*
+*.arena
 ayarlar.json
 *.exe
 build/

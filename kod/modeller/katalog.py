@@ -20,6 +20,18 @@ from modeller.oyun_2048 import Oyun2048
 from modeller.satranc import Satranc
 from modeller.sekiller import Bloklar, Tangram
 from modeller.sudoku import Sudoku
+from modeller.ucuncu import (
+    Adalar,
+    Akari,
+    Dedektif,
+    Desen,
+    Esitsizlik,
+    Hitori,
+    Islem,
+    Kutu,
+    Lazer,
+    Piramit,
+)
 
 
 @dataclass(frozen=True)
@@ -181,12 +193,38 @@ KATALOG = (
         "#9ce484",
         "Dört işlemle hedefi bul",
     ),
+    Kart(Islem, Islem.isim, "yeni_tahta", ("3 × 3", "4 × 4", "5 × 5"), "#ffcd72", "İşlem Kareleri"),
+    Kart(Kutu, Kutu.isim, "yeni_tahta", ("6 × 6", "7 × 7", "8 × 8"), "#72dfcd", "Kutu İtme"),
+    Kart(
+        Esitsizlik,
+        Esitsizlik.isim,
+        "yeni_tahta",
+        ("3 × 3", "4 × 4", "5 × 5"),
+        "#c8acff",
+        "Futoshiki",
+    ),
+    Kart(Hitori, Hitori.isim, "yeni_tahta", ("4 × 4", "5 × 5", "6 × 6"), "#ff9794", "Hitori"),
+    Kart(Akari, Akari.isim, "yeni_tahta", ("5 × 5", "6 × 6", "7 × 7"), "#ffe282", "Akari"),
+    Kart(Adalar, Adalar.isim, "yeni_tahta", ("5 × 5", "6 × 6", "7 × 7"), "#73c5fc", "Nurikabe"),
+    Kart(Lazer, Lazer.isim, "yeni_tahta", ("5 × 5", "6 × 6", "7 × 7"), "#f584b0", "Lazer Aynaları"),
+    Kart(
+        Piramit, Piramit.isim, "yeni_tahta", ("4 kat", "5 kat", "6 kat"), "#a1e493", "Sayı Piramidi"
+    ),
+    Kart(Desen, Desen.isim, "yeni_tahta", ("3 × 3", "4 × 4", "5 × 5"), "#b6acff", "Desen Hafızası"),
+    Kart(
+        Dedektif,
+        Dedektif.isim,
+        "yeni_tahta",
+        ("3 kişi", "4 kişi", "5 kişi"),
+        "#ffb385",
+        "Mantık Dedektifi",
+    ),
 )
 GRUPLAR = {
     "Tümü": list(range(len(KATALOG))),
-    "Sayı": [0, 2, 7, 9, 19],
-    "Mantık": [1, 6, 8, 13, 15, 17],
+    "Sayı": [0, 2, 7, 9, 19, 20, 22, 27],
+    "Mantık": [1, 6, 8, 13, 15, 17, 23, 24, 25, 29],
     "Kelime": [3, 10],
-    "Görsel": [4, 5, 11, 12, 14, 16, 18],
+    "Görsel": [4, 5, 11, 12, 14, 16, 18, 21, 26, 28],
 }
 OYUNLAR = tuple(k.ad for k in KATALOG)

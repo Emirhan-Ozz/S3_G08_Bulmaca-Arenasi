@@ -8,7 +8,8 @@ YON = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
 
 class Bulmaca(SureliOyun):
-    def __init__(self, zorluk, kullanici_id, seed=None):
+    def __init__(self, zorluk, kullanici_id, seed=None, *, ingilizce=False):
+        self.ingilizce = ingilizce
         super().__init__(self.isim, zorluk, kullanici_id)
         self.rng = random.Random(seed)
         self.seviye = self.zorluk_carpani() - 1

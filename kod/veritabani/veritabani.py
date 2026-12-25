@@ -26,6 +26,9 @@ class VeriTabani:
     def tablolari_olustur(self):
         with self.baglanti as db:
             db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS oturumlar (oyuncu INTEGER NOT NULL, oyun INTEGER NOT NULL, veri TEXT NOT NULL, tarih REAL NOT NULL, PRIMARY KEY (oyuncu, oyun))"
+            )
             db.execute("""CREATE TABLE IF NOT EXISTS kullanicilar (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_adi TEXT NOT NULL UNIQUE,
                 sifre TEXT NOT NULL, ad_soyad TEXT NOT NULL, ozetli INTEGER NOT NULL DEFAULT 1)""")
@@ -103,6 +106,7 @@ class VeriTabani:
 
     def kullanici_sil(self, kullanici_id):
         with self.baglanti as db:
+            db.execute("DELETE FROM oturumlar WHERE oyuncu=?", (kullanici_id,))
             db.execute("DELETE FROM kullanicilar WHERE id=?", (kullanici_id,))
 
     def oyun_id_getir(self, oyun_adi):

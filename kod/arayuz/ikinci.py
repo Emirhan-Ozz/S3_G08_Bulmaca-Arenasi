@@ -1,5 +1,3 @@
-from modeller.ikinci import HARFLER
-
 from .tuval import GOLD, INK, MINT, PURPLE
 
 PALET = ["#ff808c", "#79caff", "#ffda77", "#71edca", "#b799fc", "#ffab6a", "#d9ed86", "#ff9dea"]
@@ -14,7 +12,7 @@ class EkOyunlar:
             elif key == "BackSpace":
                 self.yeni_hamle("sil")
             elif len(key) == 1:
-                self.yeni_hamle(key.replace("i", "İ").upper())
+                self.yeni_hamle(key.upper() if g.ingilizce else key.replace("i", "İ").upper())
         elif self.i == 9 and key in "0123456789" and len(key) == 1:
             self.yeni_hamle("gir", int(key))
         elif self.i == 14 and key in ("Left", "Right", "Up", "Down"):
@@ -81,7 +79,7 @@ class EkOyunlar:
                     "center",
                 )
         self.bilgiler([("Harf", g.n), ("Deneme", g.hamle), ("Kalan", g.limit - g.hamle)])
-        for j, h in enumerate(HARFLER):
+        for j, h in enumerate(g.harfler):
             self.eylem(735 + j % 6 * 62, 330 + j // 6 * 48, 55, 42, h, h)
         self.eylem(735, 578, 103, 44, "Sil", "sil")
         self.eylem(848, 578, 250, 44, "Tahmin et", "dene", c=MINT)

@@ -1,6 +1,7 @@
 -- Bulmaca Arenası / Yeni kurulum şeması
 -- Eski veritabanını taşımak için uygulamayı kullanın.
 PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS oturumlar (oyuncu INTEGER NOT NULL, oyun INTEGER NOT NULL, veri TEXT NOT NULL, tarih REAL NOT NULL, PRIMARY KEY (oyuncu, oyun));
 
 CREATE TABLE IF NOT EXISTS kullanicilar (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,7 +28,7 @@ CREATE TABLE IF NOT EXISTS skorlar (
 CREATE INDEX IF NOT EXISTS oyuncu_gecmisi ON skorlar(kullanici_id, tarih DESC);
 CREATE INDEX IF NOT EXISTS oyun_puani ON skorlar(oyun_id, zorluk, puan DESC);
 
-INSERT OR IGNORE INTO oyunlar(ad) VALUES ('Sudoku'), ('Mayın Tarlası'), ('2048'), ('Kelime Avı'), ('Hafıza'), ('Labirent'), ('Nonogram'), ('Kaydırmaca'), ('Işıklar'), ('Kakuro'), ('Kelime Tahmini'), ('Boru Hattı'), ('Tangram'), ('Renk Kodu'), ('Blok Kaçışı'), ('Köprüler'), ('Renk Sıralama'), ('Satranç'), ('Hanoi'), ('Sayı Hedefi');
+INSERT OR IGNORE INTO oyunlar(ad) VALUES ('Sudoku'), ('Mayın Tarlası'), ('2048'), ('Kelime Avı'), ('Hafıza'), ('Labirent'), ('Nonogram'), ('Kaydırmaca'), ('Işıklar'), ('Kakuro'), ('Kelime Tahmini'), ('Boru Hattı'), ('Tangram'), ('Renk Kodu'), ('Blok Kaçışı'), ('Köprüler'), ('Renk Sıralama'), ('Satranç'), ('Hanoi'), ('Sayı Hedefi'), ('İşlem Kareleri'), ('Kutu İtme'), ('Futoshiki'), ('Hitori'), ('Akari'), ('Nurikabe'), ('Lazer Aynaları'), ('Sayı Piramidi'), ('Desen Hafızası'), ('Mantık Dedektifi');
 
 -- Örnek sorgu. Her oyuncunun en iyi Sudoku sonucu
 WITH adaylar AS (

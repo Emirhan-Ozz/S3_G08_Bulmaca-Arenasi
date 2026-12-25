@@ -144,7 +144,8 @@ class LiderlikEkrani:
             self.gorsel(self.oyuncu_simgesi(row["kullanici_id"]), x + 23, v - 24, 56, 48)
             self.yazi(x + 95, v - 17, row["kullanici_adi"], 18, "#ffffff", 1, width=150)
             if yer == 0:
-                self.gorsel("crown", x + 32, v - 51, 40, 24)
+                self.tac = self.gorsel("crown", x + 32, v - 51, 40, 24)
+                self.tac_y = v - 51
             self.yazi(
                 x + 95,
                 v + 16,
@@ -255,7 +256,7 @@ class LiderlikEkrani:
             self.yazi(
                 600,
                 530,
-                "Yirmi oyundaki derecelerini bir araya getir."
+                "Otuz oyundaki derecelerini bir araya getir."
                 if kupa
                 else "Her oyuncunun en hızlı galibiyeti listelenir."
                 if self.hiz
@@ -336,7 +337,7 @@ class LiderlikEkrani:
             self.gorsel(self.oyuncu_simgesi(r["kullanici_id"]), 192, y - 12, 28, 24)
             self.yazi(235, y, r["kullanici_adi"] + ("   (sen)" if ben else ""), 16, c, 1, width=257)
             if kupa:
-                self.yazi(522, y, f"{r['oyun']} / 20", 16, c, 1)
+                self.yazi(522, y, f"{r['oyun']} / 30", 16, c, 1)
                 self.yazi(677, y, r["birinci"], 16, self.gold, 1)
                 self.yazi(827, y, r["podyum"], 16, c)
                 self.yazi(1084, y, puan(r["puan"]), 18, self.mint, 1, "e")

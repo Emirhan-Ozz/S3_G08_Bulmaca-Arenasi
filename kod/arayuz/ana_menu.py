@@ -10,7 +10,7 @@ from .tuval import INK, puan
 class MenuEkrani:
     def ust(self):
         self.cizgi(0, 76, 1200, 76)
-        self.gorsel("avatar0", 58, 23, 36, 31)
+        self.gorsel("logo", 56, 17, 42, 42)
         self.yazi(106, 36, "Bulmaca", 22, b=2)
         self.yazi(
             112 + self.font(self.px(22), 2).measure("Bulmaca") / self.oran,
@@ -68,8 +68,11 @@ class MenuEkrani:
     def liste(self):
         self.yazi(60, 127, "Oyun seç", 29, b=2)
         self.buton(961, 103, 179, 44, "Geri", lambda: self.git(self.donus), icon="back")
+        self.sayfala(len(KATALOG), 16, 731)
         for i, k in enumerate(KATALOG):
-            x, y = 60 + i % 4 * 272, 173 + i // 4 * 115
+            if i // 16 != self.no:
+                continue
+            x, y = 60 + i % 4 * 272, 173 + i % 16 // 4 * 128
             self.kutu(x, y, 260, 101, self.panel, 13, self.line)
             self.gorsel("game" + str(i), x + 9, y + 20, 61, 61)
             self.yazi(x + 81, y + 41, k.ad, 18, b=1, width=174)
@@ -90,7 +93,20 @@ class MenuEkrani:
         i, gun = self.gun()
         best = {r["ad"]: r["rekor"] for r in self.db.ozet(self.uid)}
         tamam = any(r["gunluk"] == gun and r["kazandi"] for r in self.veri["rows"])
-        self.gorsel("arena", 60, 93, 798, 154, 17)
+        self.yarim = {
+            r[0]
+            for r in self.db.baglanti.execute(
+                "SELECT oyun FROM oturumlar WHERE oyuncu=?", (self.uid,)
+            )
+        }
+        self.gorsel("arena", 60, 93, 524, 154, 17)
+        self.kutu(598, 93, 260, 154, self.panel, 15, self.line)
+        self.gorsel("game29", 785, 107, 52, 52)
+        self.yazi(620, 124, "ANTRENMAN", 14, self.purple, 1)
+        self.yazi(620, 163, "Günün 3 oyunu", 19, b=2)
+        self.buton(
+            618, 192, 219, 37, "Planımı aç    F2", lambda: self.git("antrenman"), icon="right"
+        )
         self.simge("calendar", 91, 122, "#ffdb86", 17)
         self.yazi(109, 122, "GÜNLÜK MEYDAN OKUMA", 13, "#ffdb86", 1)
         self.yazi(82, 159, OYUNLAR[i], 29, "white", 2)
@@ -138,19 +154,22 @@ class MenuEkrani:
         )
         self.secenek(839, 264, 301, 41, ZORLUKLAR, self.seviye, lambda j: self.ayarla("seviye", j))
         grup = list(GRUPLAR.values())[self.grup] if self.grup < len(GRUPLAR) else sorted(self.fav)
-        liste = [j for j in grup if esle(self.sorgu.strip()) in esle(OYUNLAR[j])]
+        liste = [j for j in grup if esle(self.sorgu.strip()) in esle(self.tr(OYUNLAR[j]))]
         self.no = min(self.no, max(0, (len(liste) - 1) // 10))
         for s, j in enumerate(liste[self.no * 10 : self.no * 10 + 10]):
             k = KATALOG[j]
             x, y = 60 + s % 5 * 218, 321 + s // 5 * 213
             self.kutu(x, y, 208, 201, self.panel, 15, self.line)
-            self.gorsel(f"scene{j % 9}", x + 1, y + 1, 206, 98, 14)
+            self.gorsel(f"world{j}", x + 1, y + 1, 206, 98, 14)
             self.kutu(x + 1, y + 86, 206, 14, self.panel, 0)
+            self.cizgi(x + 2, y + 86, x + 206, y + 86, k.renk, 2)
             self.gorsel(f"game{j}", x + 67, y + 7, 74, 74)
-            self.yazi(x + 13, y + 106, k.ad, 18, b=2, width=184)
+            self.yazi(x + 13, y + 106, k.ad, 17, b=2, width=184)
             self.yazi(x + 13, y + 133, k.bilgi[self.seviye], 14, self.muted)
             self.yazi(x + 191, y + 133, puan(best[k.ad]), 14, self.renk[j], 1, "e")
-            self.alan(x + 1, y + 1, 206, 142, lambda j=j: self.basla(j), tab=False)
+            self.alan(x + 1, y + 1, 206, 142, lambda j=j: self.ac_oyun(j), tab=False)
+            self.kutu(x + 8, y + 8, 33, 26, INK, 8)
+            self.yazi(x + 24, y + 20, f"{j + 1:02}", 13, k.renk, 1, "center")
             self.kutu(x + 168, y + 8, 31, 30, INK, 10)
             self.yazi(
                 x + 183,
@@ -163,7 +182,16 @@ class MenuEkrani:
             )
             self.alan(x + 166, y + 6, 35, 34, lambda j=j: self.favori(j))
             self.buton(
-                x + 12, y + 153, 135, 36, "Oyna", lambda j=j: self.basla(j), k.renk, "play", 15, INK
+                x + 12,
+                y + 153,
+                135,
+                36,
+                "Devam et" if j in self.yarim else "Oyna",
+                lambda j=j: self.ac_oyun(j),
+                k.renk,
+                "play",
+                15,
+                INK,
             )
             self.buton(x + 155, y + 153, 41, 36, "", lambda j=j: self.lider_ac(j))
             self.simge("cup", x + 175, y + 171, self.renk[j], 18)

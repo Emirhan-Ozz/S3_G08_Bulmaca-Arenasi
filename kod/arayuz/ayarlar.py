@@ -89,6 +89,15 @@ class Ayarlar:
         self.ciz()
 
     def ayarlar(self):
+        self.buton(
+            479,
+            108,
+            417,
+            43,
+            "Dil / Language   •   Sistem",
+            lambda: self.git("sistem"),
+            icon="right",
+        )
         self.yazi(60, 129, "Ayarlar", 30, b=2)
         self.buton(920, 108, 220, 43, "Oyunlara dön", lambda: self.git("menu"), icon="back")
         self.kutu(60, 185, 1080, 237, self.panel, 16, self.line)
@@ -146,9 +155,37 @@ class Ayarlar:
         self.cv.delete("efekt")
         if self.hareket and self.winfo_ismapped():
             t = time.monotonic()
-            if self.sayfa == "menu":
+            if self.sayfa == "liderlik" and getattr(self, "tac", None):
+                self.cv.coords(self.tac, self.x(461), self.y(self.tac_y + 3 * math.sin(3 * t)))
+            if self.acilis:
+                self.cv.create_rectangle(
+                    self.x(421),
+                    self.y(519),
+                    self.x(421 + 358 * min(1, t - self.ilk_an)),
+                    self.y(522),
+                    fill="#64ffd8",
+                    outline="",
+                    tags="efekt",
+                )
+            elif self.sayfa == "menu":
+                # Günlük manzaranın üstündeki kanat çırpan kuşlar.
+                for j in range(3):
+                    x = 377 + (t * 20 + j * 17) % 174
+                    y = 136 + 4 * math.sin(j + t) + abs(j - 1) * 9
+                    a = 5 * math.sin(6 * t + j * 0.4)
+                    self.cv.create_line(
+                        self.x(x - 7),
+                        self.y(y + a),
+                        self.x(x),
+                        self.y(y),
+                        self.x(x + 7),
+                        self.y(y + a),
+                        fill="#261944",
+                        width=self.px(2),
+                        tags="efekt",
+                    )
                 for i in range(15):
-                    x = 511 + (i * 37 + t * 4) % 303
+                    x = 397 + (i * 37 + t * 6) % 174
                     y = 118 + ((i * 47 - t * 10) % 99)
                     r = 1.1 + 0.8 * math.sin(3 * t + i)
                     self.cv.create_rectangle(
@@ -176,15 +213,20 @@ class Ayarlar:
                         tags="efekt",
                     )
             dt = t - self.gecis
-            if dt < 0.2 and not self.girdiler:
-                self.cv.create_rectangle(
-                    self.x(0),
-                    self.y(0),
-                    self.x(1200),
-                    self.y(800),
-                    fill=self.bg,
-                    stipple="gray50" if dt < 0.06 else "gray12",
-                    outline="",
-                    tags="efekt",
-                )
-        self.after(63, self.canlandir)
+            if dt < 0.20 and not self.girdiler and not self.acilis:
+                # Kısa bir piksel geçişi, sayfa odağını etkilemez.
+                for j in range(12):
+                    w = 1200 * max(0, 1 - (dt / 0.20) * 1.3 + j * 0.026) ** 3
+                    if w > 2:
+                        self.cv.create_rectangle(
+                            self.x(0),
+                            self.y(j * 67),
+                            self.x(min(1200, w)),
+                            self.y((j + 1) * 67),
+                            fill=self.bg,
+                            outline="",
+                            tags="efekt",
+                        )
+        self.after(
+            25 if self.hareket and time.monotonic() - self.gecis < 0.25 else 65, self.canlandir
+        )
