@@ -5,7 +5,7 @@ Emirhan Öz, Turan Alp Doğan ve Derin Mühür
 
 30 bulmaca, üç zorluk seviyesi ve günlük meydan okumalar tek bir Windows uygulamasında. Farklı hesaplarla aynı bilgisayarda oynayabilir, kendi rekorlarını takip edebilir ve Arena Kupası'nda yarışabilirsin.
 
-[Windows kurulumu](https://github.com/Emirhan-Ozz/S3_G08_Bulmaca-Arenasi/releases/latest/download/Bulmaca-Arenasi-Kurulum.exe) · [Taşınabilir ZIP](https://github.com/Emirhan-Ozz/S3_G08_Bulmaca-Arenasi/releases/latest/download/Bulmaca-Arenasi-Tasinabilir.zip) · [Teknik rehber ve UML](belgeler/mimari.md) · [English UI](belgeler/english.png)
+[Windows kurulumu](https://github.com/Emirhan-Ozz/S3_G08_Bulmaca-Arenasi/releases/latest/download/Bulmaca-Arenasi-Kurulum.exe) · [Taşınabilir ZIP](https://github.com/Emirhan-Ozz/S3_G08_Bulmaca-Arenasi/releases/latest/download/Bulmaca-Arenasi-Tasinabilir.zip) · [Proje sunumu](belgeler/Bulmaca-Arenasi-3.pptx) · [Teknik rehber ve UML](belgeler/mimari.md) · [English UI](belgeler/english.png)
 
 ![Oyunlar, kişisel antrenman ve liderlik turu](belgeler/tur.gif)
 

@@ -129,13 +129,13 @@ class UcTest(unittest.TestCase):
 
         from arayuz import guncelle
 
-        url = f"https://github.com/{guncelle.DEPO}/releases/download/v3.0.1/{guncelle.DOSYA}"
+        url = f"https://github.com/{guncelle.DEPO}/releases/download/v3.0.2/{guncelle.DOSYA}"
         veri = {
-            "tag_name": "v3.0.1",
+            "tag_name": "v3.0.2",
             "assets": [{"browser_download_url": url, "digest": "sha256:" + "a" * 64}],
         }
         with patch.object(guncelle, "urlopen", return_value=BytesIO(json.dumps(veri).encode())):
-            self.assertEqual(guncelle.kontrol()[0], "v3.0.1")
+            self.assertEqual(guncelle.kontrol()[0], "v3.0.2")
         veri["assets"][0]["browser_download_url"] = "https://example.org/file"
         with (
             patch.object(guncelle, "urlopen", return_value=BytesIO(json.dumps(veri).encode())),
@@ -160,3 +160,11 @@ class UcTest(unittest.TestCase):
             kur(kaynak, yer)
             self.assertEqual(db.read_bytes(), b"kayit")
             self.assertEqual(uygulama.read_bytes(), b"test2")
+
+    def test_piramit_aciklama(self):
+        from modeller.koc import adim
+
+        for seed in range(20):
+            g = KATALOG[27].model("Zor", 1, seed)
+            self.assertIn(" + ", adim(27, g))
+            self.assertIn(" = ", adim(27, g, True))

@@ -8,6 +8,7 @@ from modeller.koc import adim, plan
 from veritabani.oturum import geri_yukle, sakla, yedek, yukle
 from veritabani.veritabani import ZORLUKLAR
 
+from arayuz.guncelle import SURUM
 from arayuz.tuval import INK
 
 
@@ -204,7 +205,13 @@ class Atolye:
         self.buton(94, 481, 476, 49, "Tüm hesapları yedekle", self.veri_tus)
         self.buton(600, 481, 496, 49, "Geri yükle", lambda: self.veri_tus(True))
         self.yazi(
-            94, 575, self.guncel_bilgi or "Bulmaca Arenası 3.0.0", 17, self.mint, 1, width=990
+            94,
+            575,
+            self.guncel_bilgi or "Bulmaca Arenası " + ".".join(map(str, SURUM)),
+            17,
+            self.mint,
+            1,
+            width=990,
         )
         self.buton(
             94,

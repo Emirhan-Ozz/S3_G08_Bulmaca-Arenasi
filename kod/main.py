@@ -198,6 +198,8 @@ class Uygulama(
         if self.acilis:
             self.hazir()
             return
+        if self.sayfa == "oyun" and self.sure_kontrol():
+            return
         if e.keysym == "F1" and self.sayfa == "oyun":
             self.koc()
             return
@@ -213,7 +215,7 @@ class Uygulama(
                 self.gonder()
         elif e.keysym in ("Return", "space") and self.odak >= 0:
             self.alanlar[self.odak][4]()
-        elif self.sayfa == "oyun" and not self.sure_kontrol():
+        elif self.sayfa == "oyun":
             key = e.char if self.i == 10 and e.char.isalpha() else e.keysym
             self.oyun_tusu(key)
 

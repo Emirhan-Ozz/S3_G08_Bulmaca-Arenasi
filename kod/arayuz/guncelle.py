@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 
 DEPO = "Emirhan-Ozz/S3_G08_Bulmaca-Arenasi"
 API = "https://api.github.com/repos/" + DEPO + "/releases/latest"
-SURUM = (3, 0, 0)
+SURUM = (3, 0, 1)
 DOSYA = "Bulmaca-Arenasi-Kurulum.exe"
 
 

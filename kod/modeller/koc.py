@@ -179,21 +179,29 @@ def adim(i, g, en=False):
             + "   "
             + "  ".join(g.cozum)
         )
+    if i == 27:
+        # Önce iki alt taşı da belli olan en alttaki yanlış/boş kareyi açıkla.
+        for s in reversed(range(g.n - 1)):
+            for j in range(s * (s + 1) // 2, (s + 1) * (s + 2) // 2):
+                if g.tahta[j] != g.cozum[j]:
+                    a, b = g.tahta[j + s + 1 : j + s + 3]
+                    k = j - s * (s + 1) // 2 + 1
+                    return (
+                        t(f"Üstten {s + 1}. sıra, {k}. taş", f"Row {s + 1}, tile {k}")
+                        + f"   {a} + {b} = {a + b}"
+                    )
+    if i == 26:
+        iz, _ = g.izle()
+        for j, _ in iz:
+            if g.tahta[j] != g.cozum[j]:
+                return kare(j) + t(
+                    " aynasını çevir. Işının buradan sonraki yönü değişir.",
+                    " → flip this mirror to redirect the beam.",
+                )
     if i >= 20:
         ip = g.ipucu()
         if ip:
             j, v = ip
-            if i == 27:
-                from math import isqrt
-
-                s = (isqrt(8 * j + 1) - 1) // 2
-                return (
-                    t(
-                        f"Üstten {s + 1}. sıra, {j - s * (s + 1) // 2 + 1}. taş",
-                        f"Row {s + 1}, tile {j - s * (s + 1) // 2 + 1}",
-                    )
-                    + f"   →   {v}"
-                )
             if i == 29:
                 return ["Ada", "Efe", "Mira", "Can", "Lara"][j] + f"   →   {v}"
             return kare(j) + (
