@@ -1,142 +1,109 @@
-import customtkinter as ctk
-from tkinter import messagebox
+import time
 
-from modeller.oyun_2048 import Oyun2048
+from .tuval import GOLD, INK, puan
 
 
-class Oyun2048Ekrani(ctk.CTkFrame):
-    def __init__(self, master, uygulama):
-        super().__init__(master)
-        self.uygulama = uygulama
-        self.oyun = Oyun2048(self.uygulama.secili_zorluk, self.uygulama.aktif_kullanici.id)
-        self.renkler = {
-            0: "#3c3c3c",
-            2: "#eee4da",
-            4: "#ede0c8",
-            8: "#f2b179",
-            16: "#f59563",
-            32: "#f67c5f",
-            64: "#f65e3b",
-            128: "#edcf72",
-            256: "#edcc61",
-            512: "#edc850",
-            1024: "#edc53f",
-            2048: "#edc22e"
-        }
-        self.hucreler = []
+class Oyun2048Ekrani:
+    def kaydir(self, yon):
+        g = self.oyun
+        onceki = [row[:] for row in g.tahta]
+        if not g.hamle_yap(yon):
+            return
+        g.oyun_bitti_mi()
+        self.kontrol()
+        if not g.bitti:
+            self.kayma(onceki, yon)
 
-        baslik = ctk.CTkLabel(self, text=f"2048 - {self.oyun.zorluk}", font=("Arial", 28, "bold"))
-        baslik.pack(pady=(15, 5))
+    def kayma(self, onceki, yon):
+        # Eski taşları hedef konumlarına taşı. Yeni hamle veya sayfa değişikliği
+        # bu kısa geçişi iptal eder. Oyun durumu her zaman son hamleye aittir.
+        hareket = []
+        self.kutu(90, 192, 540, 540, self.panel, 0)
+        for i in range(4):
+            for j in range(4):
+                self.kutu(95 + 135 * i, 197 + 135 * j, 125, 125, self.alt, 14)
+        for i in range(4):
+            hedef = 0
+            son = None
+            for j in range(4):
+                s, c = self.oyun.hucre_konumu(yon, i, j)
+                n = onceki[s][c]
+                if not n:
+                    continue
+                birles = son == n
+                a, b = self.oyun.hucre_konumu(yon, i, hedef - int(birles))
+                son = None if birles else n
+                hedef += int(not birles)
+                x, y = 90 + 135 * c, 192 + 135 * s
+                tas = self.kutu(x + 5, y + 5, 125, 125, self.palet()[n.bit_length() - 1], 14)
+                yazi = self.yazi(x + 67, y + 65, n, 44 if n < 1000 else 37, INK, 2, "center")
+                for item in (tas, yazi):
+                    hareket.append(
+                        (
+                            item,
+                            *self.cv.coords(item),
+                            135 * (b - c) * self.oran,
+                            135 * (a - s) * self.oran,
+                        )
+                    )
+        bas = time.perf_counter()
 
-        bilgi = ctk.CTkFrame(self, fg_color="transparent")
-        bilgi.pack(pady=(0, 10))
-        hedef_yazisi = ctk.CTkLabel(bilgi, text=f"Hedef: {self.oyun.hedef}", width=120)
-        hedef_yazisi.grid(row=0, column=0, padx=10)
-        self.puan_yazisi = ctk.CTkLabel(bilgi, text="Puan: 0", width=120)
-        self.puan_yazisi.grid(row=0, column=1, padx=10)
-        self.hamle_yazisi = ctk.CTkLabel(bilgi, text="Hamle: 0", width=120)
-        self.hamle_yazisi.grid(row=0, column=2, padx=10)
+        def kare():
+            t = min(1, (time.perf_counter() - bas) / 0.11)
+            if t >= 1:
+                self.animasyon = None
+                self.ciz()
+                return
+            oran = 1 - (1 - t) ** 3
+            for item, x, y, dx, dy in hareket:
+                self.cv.coords(item, x + dx * oran, y + dy * oran)
+            self.animasyon = self.after(14, kare)
 
-        tahta = ctk.CTkFrame(self, fg_color="#2b2b2b")
-        tahta.pack(pady=5)
-        for satir in range(4):
-            hucre_satiri = []
-            for sutun in range(4):
-                hucre = ctk.CTkLabel(tahta, text="", width=85, height=85, corner_radius=8, font=("Arial", 26, "bold"))
-                hucre.grid(row=satir, column=sutun, padx=5, pady=5)
-                hucre_satiri.append(hucre)
-            self.hucreler.append(hucre_satiri)
+        kare()
 
-        yonler = ctk.CTkFrame(self, fg_color="transparent")
-        yonler.pack(pady=10)
-        yukari_butonu = ctk.CTkButton(yonler, text="Yukarı", width=90, command=self.yukari)
-        yukari_butonu.grid(row=0, column=1, padx=4, pady=4)
-        sol_butonu = ctk.CTkButton(yonler, text="Sol", width=90, command=self.sol)
-        sol_butonu.grid(row=1, column=0, padx=4, pady=4)
-        asagi_butonu = ctk.CTkButton(yonler, text="Aşağı", width=90, command=self.asagi)
-        asagi_butonu.grid(row=1, column=1, padx=4, pady=4)
-        sag_butonu = ctk.CTkButton(yonler, text="Sağ", width=90, command=self.sag)
-        sag_butonu.grid(row=1, column=2, padx=4, pady=4)
+    def palet(self):
+        return [
+            self.alt,
+            "#dbe5ff",
+            "#adc9ff",
+            "#74e4cf",
+            "#68ddb2",
+            "#ffda80",
+            "#ffb46d",
+            "#ff907e",
+            "#ff7dac",
+            "#cf9aff",
+            "#b3a2ff",
+            "#ffdb49",
+        ]
 
-        menu_butonu = ctk.CTkButton(self, text="Menüye Dön", width=200, command=self.menuye_don)
-        menu_butonu.pack(pady=5)
-
-        self.uygulama.bind("<Left>", self.sol_tus)
-        self.uygulama.bind("<Right>", self.sag_tus)
-        self.uygulama.bind("<Up>", self.yukari_tus)
-        self.uygulama.bind("<Down>", self.asagi_tus)
-
-        self.tahtayi_guncelle()
-
-    def tahtayi_guncelle(self):
-        for satir in range(4):
-            for sutun in range(4):
-                sayi = self.oyun.tahta[satir][sutun]
-                hucre = self.hucreler[satir][sutun]
-                renk = "#3c3a32"
-                if sayi in self.renkler:
-                    renk = self.renkler[sayi]
-                yazi_rengi = "#f9f6f2"
-                if sayi == 2 or sayi == 4:
-                    yazi_rengi = "#776e65"
-                if sayi == 0:
-                    hucre.configure(text="", fg_color=renk)
-                else:
-                    hucre.configure(text=str(sayi), fg_color=renk, text_color=yazi_rengi)
-        self.puan_yazisi.configure(text=f"Puan: {self.oyun.toplanan_puan}")
-        self.hamle_yazisi.configure(text=f"Hamle: {self.oyun.hamle_sayisi}")
-
-    def hamle(self, yon):
-        if self.oyun.hamle_yap(yon):
-            self.tahtayi_guncelle()
-            if self.oyun.oyun_bitti_mi():
-                self.oyun_sonu()
-
-    def oyun_sonu(self):
-        self.tuslari_coz()
-        skor = self.oyun.skor_hesapla()
-        try:
-            self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "2048", self.oyun.zorluk, skor, None)
-        except Exception as hata:
-            messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
-        if self.oyun.kazandi_mi():
-            mesaj = f"Tebrikler, hedefe ulaştınız\nPuanınız: {skor}"
-        else:
-            mesaj = f"Hamle kalmadı\nPuanınız: {skor}"
-        cevap = messagebox.askyesno("Oyun Bitti", mesaj + "\n\nTekrar oynamak ister misiniz?")
-        if cevap:
-            self.uygulama.ekran_degistir("2048")
-
-    def sol(self):
-        self.hamle("sol")
-
-    def sag(self):
-        self.hamle("sag")
-
-    def yukari(self):
-        self.hamle("yukari")
-
-    def asagi(self):
-        self.hamle("asagi")
-
-    def sol_tus(self, event):
-        self.hamle("sol")
-
-    def sag_tus(self, event):
-        self.hamle("sag")
-
-    def yukari_tus(self, event):
-        self.hamle("yukari")
-
-    def asagi_tus(self, event):
-        self.hamle("asagi")
-
-    def tuslari_coz(self):
-        self.uygulama.unbind("<Left>")
-        self.uygulama.unbind("<Right>")
-        self.uygulama.unbind("<Up>")
-        self.uygulama.unbind("<Down>")
-
-    def menuye_don(self):
-        self.tuslari_coz()
-        self.uygulama.ekran_degistir("menu")
+    def taslar(self):
+        g = self.oyun
+        renk = self.palet()
+        for s, row in enumerate(g.tahta):
+            for c, n in enumerate(row):
+                x, y = 90 + c * 135, 192 + s * 135
+                son = g.hamle_sayisi and g.yeni == (s, c)
+                self.kutu(x + 5, y + 5, 125, 125, renk[n.bit_length() - 1] if n else self.alt, 14)
+                if son:
+                    self.kutu(x + 105, y + 15, 13, 13, INK, 7)
+                if n:
+                    self.yazi(x + 67, y + 65, n, 44 if n < 1000 else 37, INK, 2, "center")
+        self.bilgiler(
+            [("Hedef", g.hedef), ("Hamle", g.hamle_sayisi), ("Puan", puan(g.skor_hesapla()))]
+        )
+        self.yazi(920, 361, "En büyük taş", 17, self.muted, 1, "center")
+        self.yazi(920, 410, g.en_buyuk_sayi(), 39, self.gold, 2, "center")
+        for i, (yon, ok) in enumerate(zip(["sol", "asagi", "sag", "yukari"], ["←", "↓", "→", "↑"])):
+            self.buton(
+                788 + (i % 3 if i < 3 else 1) * 92,
+                546 if i < 3 else 479,
+                81,
+                57,
+                ok,
+                lambda d=yon: self.kaydir(d),
+                GOLD,
+                n=26,
+            )
+        self.yazi(920, 655, "Ok tuşları veya WASD ile kaydır.", 17, self.muted, a="center")
+        self.yazi(920, 684, "Aynı sayıları birleştir, hedefe ulaş.", 17, self.muted, a="center")

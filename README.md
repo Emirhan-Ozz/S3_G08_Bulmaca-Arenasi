@@ -1,127 +1,97 @@
 # Bulmaca Arenası
 
-MBP 207 Görsel Programlama dönem sonu projesi (S3 - G08)
+**MBP 207 Görsel Programlama · S3 G08**  
+Emirhan Öz, Turan Alp Doğan ve Derin Mühür
 
-Kullanıcıların Sudoku, Mayın Tarlası ve 2048 oyunlarını zorluk seviyesi seçip süreli olarak oynayabildiği, skorları her oyun için ayrı liderlik tablosunda tutan masaüstü uygulaması.
+Dokuz bulmaca, üç zorluk seviyesi ve günlük meydan okumalar tek bir Windows uygulamasında. Farklı hesaplarla aynı bilgisayarda oynayabilir, kendi rekorlarını takip edebilir ve Arena Kupası'nda yarışabilirsin.
 
-## Grup üyeleri
+![Ana menü](belgeler/ana-menu.png)
 
-| Ad Soyad | Öğrenci No | GitHub |
-|---|---|---|
-| Emirhan Öz | 20252425222 | Emirhan-Ozz |
-| Turan Alp Doğan | 20252425232 | alpdogan1 |
-| Derin Mühür | 20252425204 | d098768 |
+## İlk tur
 
-## Görev dağılımı
+Windows paketindeki **Bulmaca Arenası.exe** dosyasına çift tıkla. Uygulama misafir olarak açılır. Sonuçlarını kaydetmek için sağ üstten **Misafir** düğmesini, ardından **Kayıt ol** seçeneğini kullan. Uygulama her açılışta misafir modunda başlar. Hesaplar ve skorlar bu bilgisayarda, proje klasöründeki SQLite dosyasında kalır.
 
-| Üye | Model sınıfları | Ekranlar | Diğer |
-|---|---|---|---|
-| Emirhan Öz | `Oyun`, `SureliOyun`, `Sudoku` | Ana menü, Sudoku ekranı, `main.py` (`Uygulama`) | Proje iskeleti, README, sunum, teslim |
-| Derin Mühür | `VeriTabani`, `Skor`, `MayinTarlasi` | Mayın Tarlası ekranı | `veritabani.sql`, ekran görüntüleri |
-| Turan Alp Doğan | `Kullanici`, `Oyun2048` | Giriş, kayıt, profil, liderlik, 2048 ekranı | Sınıf diyagramı |
+Ana menüde zorluk seçip bir oyuna gir. **Esc** ile duraklat, tekrar basarak devam et. Başka bir oyuna geçmek için duraklatma ekranından menüye dön. Yarım bıraktığın turlar kaydedilmez. Güneş ve ay simgeleri arasında geçiş yaparak temayı değiştirebilirsin.
 
-## Projenin amacı
+| Oyun | Kolay / Orta / Zor | Kontroller |
+| --- | --- | --- |
+| [Sudoku](belgeler/sudoku.png) | 30 / 40 / 50 boş hücre, 5 / 4 / 3 ipucu | Fare veya yön tuşlarıyla kare seç. Sayı gir, N ile not al, Delete ile sil. |
+| [Mayın Tarlası](belgeler/mayin.png) | 8×8 / 10×10 / 12×12, 10 / 15 / 25 mayın | Sol tıkla aç, sağ tıkla bayrak koy. İlk karenin çevresi güvenli. Tek tuşlu farede bayrak modunu aç. |
+| [2048](belgeler/2048.png) | 512 / 1024 / 2048 hedefi | Ok tuşları, WASD veya ekrandaki oklarla kaydır. Yeni taş köşesindeki noktayla işaretlenir. |
+| [Kelime Avı](belgeler/kelime.png) | 5 / 7 / 9 kelime | İlk ve son harfe tıkla. Orta seviyede çapraz, zorda tersten de ara. Üç ipucun var. |
+| [Hafıza](belgeler/hafiza.png) | 6 / 8 / 12 çift | İki kart çevir. Aynı simgeye sahip kartları eşleştir. |
+| [Labirent](belgeler/labirent.png) | 7×7 / 10×10 / 14×14 | Ok tuşları, WASD veya fare ile ilerle. Önce anahtarı al, sonra bayrağa ulaş. |
+| [Nonogram](belgeler/nonogram.png) | 5×5 / 7×7 / 9×9 | Sol tıkla boya, sağ tıkla boş kareyi işaretle. Sayılar, aralarında en az bir boşluk bulunan dolu kare gruplarının uzunluklarıdır. |
+| [Kaydırmaca](belgeler/kaydirmaca.png) | 8 / 15 / 24 taş | Boşluğun yanındaki taşa tıkla. Ok tuşları boşluğu hareket ettirir. Sayıları artan sıraya diz. |
+| [Işıklar](belgeler/isiklar.png) | 3×3 / 4×4 / 5×5 | Bir kareye tıklayarak onu ve dört yöndeki komşularını değiştir. Bütün ışıkları söndür. |
 
-Kullanıcılar hesap açıp giriş yapar, ana menüden zorluk seçer ve üç bulmaca oyunundan birini oynar. Oyun bitince puan ve süre veri tabanına kaydedilir. Liderlik tablosunda her oyunun en yüksek 10 skoru görünür. Profil ekranından ad soyad ve şifre değiştirilebilir, hesap silinebilir.
+Kaydırmaca ve Işıklar oyunlarında **Geri al**, U veya Backspace son hareketi geri çevirir. Bu da bir hamle sayılır.
 
-- Sudoku: zorluğa göre 30/40/50 boş hücre, 5/4/3 ipucu hakkı
-- Mayın Tarlası: zorluğa göre 8x8, 10x10, 12x12 tahta
-- 2048: zorluğa göre 512, 1024, 2048 hedef
+**Günlük meydan okuma** her gün yerel tarihe göre değişir. Aynı sürümde aynı gün giren oyuncular aynı orta seviye bulmacayla başlar. Mayın Tarlası'nda ilk hamle ortadan otomatik yapılır. Günlük sonuçlar hem o günün özel tablosunda hem genel sıralamada yarışır.
 
-## Kullanılanlar
+## Arena Kupası
 
-- Python 3.10 veya üstü (`match/case` kullanıldığı için)
-- Arayüz: CustomTkinter
-- Veri tabanı: SQLite (`bulmaca_arenasi.db`, ilk çalıştırmada kendisi oluşur)
+![Örnek kupa tablosu](belgeler/kupa.png)
 
-## Veri Tabanı
+Ana menüden **Arena Kupası** düğmesine bas. En yüksek puan veya en hızlı zafer sıralamasını seç. Zorluk ve dönem filtreleri dokuz oyuna birlikte uygulanır. Her oyunda en iyi derecen bir kez sayılır. Birinci 10, ikinci 9, üçüncü 8 puan kazanır. Bu değer onunculuğa kadar birer azalır. Onuncu ve sonrakiler 1 puan alır. Sıralamaya girmediğin oyunlar 0 puandır. Toplamda en çok 90 puan kazanabilirsin. Eşit puanlarda önce birincilik sayısı, sonra podyum sayısı karşılaştırılır. Bunlar da eşitse oyuncular aynı sırayı paylaşır.
 
-Veri tabanında 3 tablo var. Tabloların SQL kodu, örnek veriler ve uygulamanın kullandığı sorgular `veritabani.sql` dosyasındadır.
+## Liderlik ve puanlama
 
-| Tablo | Alanlar | Açıklama |
-|---|---|---|
-| `kullanicilar` | `id` (PK), `kullanici_adi` (benzersiz), `sifre`, `ad_soyad` | Kayıtlı kullanıcılar |
-| `oyunlar` | `id` (PK), `ad` (benzersiz) | Sudoku, Mayın Tarlası, 2048 |
-| `skorlar` | `id` (PK), `kullanici_id` (FK), `oyun_id` (FK), `zorluk`, `puan`, `sure`, `tarih` | Bitirilen oyunların skorları |
+![Örnek liderlik tablosu](belgeler/liderlik.png)
 
-İlişkiler:
+- **En yüksek puan** her oyuncunun en yüksek pozitif puanını gösterir. Eşitlikte kayıtlı kısa süre, ardından erken tarih ve düşük kayıt numarası öne geçer. 2048'de hedefe ulaşmadan biten turların da puanı olabilir.
+- **En hızlı zafer** süresi ve galibiyeti belli turları karşılaştırır. Eşit sürede yüksek puan kazanır.
+- Zorluk, oyun ve dönem filtreleri kişisel rekorlar seçilmeden önce uygulanır. Son yedi gün bugünü kapsar. Arama oyuncuyu bulur ve asıl sıra numarasını korur.
+- **Örnek tabloyu gör** yalnızca önizlemedir. Gerçek hesaplara örnek sonuç eklemez.
+- **İstatistikler** tüm maçların toplamını, kayıtlı zaferleri, rekorları ve son 50 sonucu gösterir.
 
-- `skorlar.kullanici_id` → `kullanicilar.id`: bir kullanıcının birden çok skoru olabilir. Kullanıcı silinince skorları da silinir (`ON DELETE CASCADE`).
-- `skorlar.oyun_id` → `oyunlar.id`: bir oyunun birden çok skoru olabilir.
+Zorluk çarpanı kolayda 1, ortada 2, zorda 3. Süre saniyedir. Mola süreleri hesaba katılmaz.
 
-## Sınıf Yapısı
+| Oyun | Puan |
+| --- | --- |
+| Sudoku | max(100, 1500 − süre − 20 × hata − 50 × ipucu) × çarpan |
+| Mayın Tarlası | Zaferde max(100, (1000 − süre) × çarpan), yenilgide 0 |
+| 2048 | Birleşen taşlardan elde edilen toplam × çarpan |
 
-Tüm sınıflar, özellikleri, metotları ve aralarındaki ilişkiler `sinif_diyagrami.png` ve `sinif_diyagrami.pdf` dosyalarındadır.
+Altı yeni bulmacada puan, **max(100, 1500 − süre − ceza) × çarpan** ile hesaplanır.
 
-| Sınıf | Dosya | Görevi |
-|---|---|---|
-| `Oyun` | `modeller/oyun.py` | Tüm oyunların üst sınıfı. Zorluk ve skoru property ile kontrol eder, zorluk çarpanını verir. |
-| `SureliOyun` | `modeller/sureli_oyun.py` | `Oyun`'dan türer. Oyunun süresini tutar (başlat, bitir, geçen süre). |
-| `Sudoku` | `modeller/sudoku.py` | `SureliOyun`'dan türer. Tahtayı oluşturur, hamleleri ve ipuçlarını kontrol eder, skoru hesaplar. |
-| `MayinTarlasi` | `modeller/mayin_tarlasi.py` | `SureliOyun`'dan türer. Mayınları yerleştirir, hücre açma ve bayrak koymayı yönetir, skoru hesaplar. |
-| `Oyun2048` | `modeller/oyun_2048.py` | `Oyun`'dan türer. 4x4 tahtada kaydırma ve birleştirme yapar, hamle sayısını ve puanı tutar. |
-| `Kullanici` | `modeller/kullanici.py` | Kullanıcı adı, şifre ve ad soyadı property ile doğrular, bilgileri günceller. |
-| `Skor` | `modeller/skor.py` | Liderlik tablosundaki bir satırı tutar ve yazıya çevirir. |
-| `VeriTabani` | `veritabani/veritabani.py` | SQLite bağlantısı. Kullanıcı ve skor ekleme, güncelleme, silme ve listeleme işlemleri. |
-| `Uygulama` | `main.py` | Ana pencere. Veri tabanını, giriş yapan kullanıcıyı ve seçili zorluğu tutar, ekranlar arasında geçiş yapar. |
-| `GirisEkrani`, `KayitEkrani` | `arayuz/` | Giriş yapma ve yeni hesap açma. |
-| `MenuEkrani` | `arayuz/ana_menu.py` | Zorluk seçimi ve oyunlara, liderlik tablosuna, profile geçiş. |
-| `ProfilEkrani` | `arayuz/profil_ekrani.py` | Ad soyad ve şifre güncelleme, hesap silme. |
-| `LiderlikEkrani` | `arayuz/liderlik_ekrani.py` | Seçilen oyunun en yüksek 10 skorunu gösterir. |
-| `SudokuEkrani`, `MayinEkrani`, `Oyun2048Ekrani` | `arayuz/` | Oyunların ekranları. Oyun bitince skoru veri tabanına kaydeder. |
-| `HucreButonu`, `SayiButonu` | `arayuz/sudoku_ekrani.py`, `arayuz/mayin_ekrani.py` | Tahtadaki hücre ve sayı butonları, tıklanınca ekrana haber verir. |
+| Oyun | Ceza |
+| --- | --- |
+| Kelime Avı | Her ipucu için 50, listede olmayan bir kelime denemesi için 5 |
+| Hafıza | Yanlış eşleşme başına 15 |
+| Labirent | Daha önce geçtiğin kareye her dönüşte 3 |
+| Nonogram | Hatalı boyama veya hatalı çarpı başına 12 |
+| Kaydırmaca | Hamle başına 2 |
+| Işıklar | Hamle başına 10 |
 
-## Kurulum ve çalıştırma
+## Veriler ve eski sürüm
 
-1. Projeyi PyCharm ile açın.
-2. PyCharm'ın önerdiği "Install requirements" uyarısını kabul edin ya da terminalde `pip install -r kod/requirements.txt` yazın.
-3. `kod/main.py` dosyasını çalıştırın.
-4. İlk açılışta "Kayıt Ol" ile hesap açıp giriş yapın.
+Üç oyunlu sürümün mevcut veritabanı açıldığında altı yeni oyun otomatik olarak eklenir. Önceki skorlar aynı oyuncularda kalır. İlk açılışta programın yanında **bulmaca_arenasi.db** oluşur. Kök klasörde dosya yoksa kod klasöründeki aynı adlı eski dosya da tanınır. Eski sürümden taşıyacaksan ilk çalıştırmadan önce eski veritabanının bir **kopyasını** uygulamanın yanına koy. Mevcut iki dosya otomatik birleştirilmez. Dosyayı paylaşırken hesaplarını, skorları ve kişisel ayarları dışarıda bırak.
 
-## GitHub
+Eski veritabanı açıldığında yeni alanlar tek işlemde eklenir ve düz metin parolalar rastgele tuzla scrypt özetine dönüştürülür. Eski kayıtlar galibiyet bilgisi içermediğinden hız sıralamasına katılmaz. Yeni şifre en az 8 karakter ve en az bir rakam içermeli. Ad veya şifre değişikliği ve hesap silme için mevcut şifre gereklidir. Silinen hesabın skorları da silinir.
 
-https://github.com/Emirhan-Ozz/S3_G08_Bulmaca-Arenasi
+## Geliştirme
 
-## Yapay Zekâ Kullanım Beyanı
+Windows üzerinde Python 3.12, Tk, CustomTkinter ve Pillow ile test edildi. Terminali proje kökünde aç.
 
-Projede yapay zekâ aracı olarak yalnızca **Claude Opus 5.5** kullanıldı. Kullanımı yönergenin 4. bölümündeki katmanlara göre aşağıda belirttik. 
+~~~powershell
+python -m pip install -r kod/requirements.txt
+python kod/main.py
+python -m unittest discover -s tests -v
+~~~
 
-### 1. Arayüz (GUI) 
+Testler gerçek kullanıcı verisini kullanmaz. Pencere testi grafik oturumu gerektirir. Oyun listesini **kod/modeller/katalog.py** yönetir. Oyun mantığı **kod/modeller**, ortak çizim ve sayfalar **kod/arayuz**, SQLite işlemleri **kod/veritabani** altında. **veritabani.sql** güncel şemayı ve örnek sıralama sorgusunu içerir. Program başlangıçta şemayı kendisi kurar.
 
-| Üye | Dosyalar | Kullanım |
-|---|---|---|
-| Emirhan Öz | `main.py`, `ana_menu.py`, `sudoku_ekrani.py` | Ekran kodu Claude yardımıyla yazıldı. |
-| Derin Mühür | `mayin_ekrani.py` | Ekran kodu Claude yardımıyla yazıldı. |
-| Turan Alp Doğan | `giris_ekrani.py`, `kayit_ekrani.py`, `profil_ekrani.py`, `liderlik_ekrani.py`, `oyun_2048_ekrani.py` | Ekran kodu Claude yardımıyla yazıldı. |
+Piksel çizimlerini yeniden üretmek ve Windows paketini derlemek için aşağıdaki komutları çalıştır.
 
-Pencere yerleşimi, renkler ve CustomTkinter kullanımı için öneri aldık.
+~~~powershell
+python araclar/manzara.py
+python -m pip install pyinstaller
+python -m PyInstaller "Bulmaca Arenası.spec"
+~~~
 
-### 2. Python OOP iş mantığı 
+## Proje geçmişi ve katkı
 
-| Üye | Dosyalar |
-|---|---|
-| Emirhan Öz | `oyun.py`, `sureli_oyun.py`, `sudoku.py` |
-| Derin Mühür | `skor.py`, `mayin_tarlasi.py` |
-| Turan Alp Doğan | `kullanici.py`, `oyun_2048.py` |
+[Kaynak depo](https://github.com/Emirhan-Ozz/S3_G08_Bulmaca-Arenasi) · [İlk sürümün görev dağılımı ve beyanı](belgeler/ilk-surum/README.md)
 
-Bu dosyalarda sınıf ve metot yapısını ve oyun kurallarını kendimiz planladık, kodunu da kendimiz yazdık. 
-
-### 3. Veri tabanı 
-
-| Üye | Dosyalar | Kullanım |
-|---|---|---|
-| Derin Mühür | `veritabani.py`, `veritabani.sql` | Tablo tasarımını, SQL sözdizimini ve sorguları kendim yazdım, hata aldığım ve zorlandığım kısımlarda Claude'dan destek aldım.
-
-### 4. Dokümantasyon 
-
-| Üye | İş |
-|---|---|
-| Emirhan Öz | README, sunum |
-| Derin Mühür | README "Veri Tabanı" bölümü, ekran görüntüsü açıklamaları, sunum slaytları |
-| Turan Alp Doğan | Sınıf diyagramı, README "Sınıf Yapısı" bölümü, sunum slaytları |
-
-README metinlerini, sınıf diyagramını ve sunum slaytlarını Claude ile hazırladık, içeriklerini kodla karşılaştırıp kontrol ettik.
-
-### 5. Sunuma hazırlık
-
-Sunumdan önce herkes kendi kodu üzerinde çalıştı ve kendi sınıflarını sunumda anlatabilecek durumdadır.
+Bu yerel sürüm, kaynak deponun 3fffcf6 sürümünden geliştirilmiştir. **belgeler/ilk-surum** içindeki sunum, ekran görüntüleri, sınıf diyagramı ve beyan ilk teslimi anlatır. Bu sürümde arayüz, piksel çizimleri, liderlik sorguları, oyun modelleri, hesap işlemleri, testler ve belgeler OpenAI Codex yardımıyla değiştirildi. İlk sürümün yapay zekâ kullanım beyanı yalnızca o sürüme aittir.

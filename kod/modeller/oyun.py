@@ -14,7 +14,7 @@ class Oyun:
     def zorluk(self, deger):
         deger = deger.strip().title()
         if deger not in ["Kolay", "Orta", "Zor"]:
-            raise Exception("Zorluk Kolay, Orta veya Zor olmalı")
+            raise ValueError("Zorluk Kolay, Orta veya Zor olmalı")
         self._zorluk = deger
 
     @property
@@ -24,9 +24,8 @@ class Oyun:
     @skor.setter
     def skor(self, deger):
         if not isinstance(deger, int):
-            raise Exception("Skor tam sayı olmalı")
-        if deger < 0:
-            deger = 0
+            raise TypeError("Skor tam sayı olmalı")
+        deger = max(deger, 0)
         self._skor = deger
 
     def zorluk_carpani(self):
@@ -39,7 +38,7 @@ class Oyun:
                 return 3
 
     def oyun_bitti_mi(self):
-        raise Exception("Bu metot alt sınıfta yazılmalı")
+        raise NotImplementedError("Bu metot alt sınıfta yazılmalı")
 
     def skor_hesapla(self):
-        raise Exception("Bu metot alt sınıfta yazılmalı")
+        raise NotImplementedError("Bu metot alt sınıfta yazılmalı")

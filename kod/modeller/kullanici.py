@@ -13,9 +13,9 @@ class Kullanici:
     def kullanici_adi(self, deger):
         deger = deger.strip()
         if len(deger) < 3 or len(deger) > 15:
-            raise Exception("Kullanıcı adı 3 ile 15 karakter arasında olmalı")
-        if " " in deger:
-            raise Exception("Kullanıcı adında boşluk olamaz")
+            raise ValueError("Kullanıcı adı 3 ile 15 karakter arasında olmalı")
+        if any(x.isspace() for x in deger):
+            raise ValueError("Kullanıcı adında boşluk olamaz")
         self._kullanici_adi = deger
 
     @property
@@ -24,15 +24,15 @@ class Kullanici:
 
     @sifre.setter
     def sifre(self, deger):
-        if len(deger) < 4:
-            raise Exception("Şifre en az 4 karakter olmalı")
+        if len(deger) < 8:
+            raise ValueError("Şifre en az 8 karakter olmalı")
         rakam_var = False
         for karakter in deger:
             if karakter.isdigit():
                 rakam_var = True
                 break
         if not rakam_var:
-            raise Exception("Şifrede en az bir rakam olmalı")
+            raise ValueError("Şifrede en az bir rakam olmalı")
         self._sifre = deger
 
     @property
@@ -41,10 +41,16 @@ class Kullanici:
 
     @ad_soyad.setter
     def ad_soyad(self, deger):
-        deger = deger.strip().title()
+        self._ad_soyad = self.ad_kontrol(deger)
+
+    @staticmethod
+    def ad_kontrol(deger):
+        deger = " ".join(deger.split())
+        if len(deger) > 48:
+            raise ValueError("Ad soyad en fazla 48 karakter olmalı")
         if deger == "":
-            raise Exception("Ad soyad boş olamaz")
-        self._ad_soyad = deger
+            raise ValueError("Ad soyad boş olamaz")
+        return deger
 
     def sifre_dogru_mu(self, sifre):
         return self.sifre == sifre

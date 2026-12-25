@@ -4,7 +4,8 @@ from modeller.sureli_oyun import SureliOyun
 
 
 class Sudoku(SureliOyun):
-    def __init__(self, zorluk, kullanici_id):
+    def __init__(self, zorluk, kullanici_id, seed=None):
+        self.rng = random.Random(seed)
         super().__init__("Sudoku", zorluk, kullanici_id)
         match self.zorluk:
             case "Kolay":
@@ -24,26 +25,75 @@ class Sudoku(SureliOyun):
         self.tahta_olustur()
 
     def tahta_olustur(self):
-        sayilar = [1, 2, 3, 4, 5, 6, 7, 8, 9]
-        random.shuffle(sayilar)
-        for satir in range(9):
-            cozum_satiri = []
-            tahta_satiri = []
-            for sutun in range(9):
-                sira = (satir * 3 + satir // 3 + sutun) % 9
-                cozum_satiri.append(sayilar[sira])
-                tahta_satiri.append(sayilar[sira])
-            self.cozum.append(cozum_satiri)
-            self.tahta.append(tahta_satiri)
-        self.hucreleri_bosalt()
+        def karistir(seq):
+            return self.rng.sample(seq, len(seq))
 
-    def hucreleri_bosalt(self):
-        while len(self.bos_hucreler) < self.bos_sayisi:
-            satir = random.randint(0, 8)
-            sutun = random.randint(0, 8)
-            if self.tahta[satir][sutun] != 0:
-                self.tahta[satir][sutun] = 0
-                self.bos_hucreler.append([satir, sutun])
+        def sira():
+            return [3 * g + i for g in karistir(range(3)) for i in karistir(range(3))]
+
+        while True:
+            deger = karistir(range(1, 10))
+            satir, sutun = sira(), sira()
+            self.cozum = [[deger[(s * 3 + s // 3 + c) % 9] for c in sutun] for s in satir]
+            self.tahta = [row[:] for row in self.cozum]
+            self.bos_hucreler = []
+            for n in karistir(range(81)):
+                s, c = divmod(n, 9)
+                self.tahta[s][c] = 0
+                if self.tek_cozum():
+                    self.bos_hucreler.append([s, c])
+                    if len(self.bos_hucreler) == self.bos_sayisi:
+                        return
+                else:
+                    self.tahta[s][c] = self.cozum[s][c]
+
+    def tek_cozum(self):
+        # En az adayı olan kareden başla, ikinci çözümde aramayı kes.
+        satir, sutun, kutu = [[0] * 9 for _ in range(3)]
+        bos = []
+        for s, row in enumerate(self.tahta):
+            for c, n in enumerate(row):
+                k = s // 3 * 3 + c // 3
+                if not n:
+                    bos.append((s, c, k))
+                    continue
+                b = 1 << n
+                if (satir[s] | sutun[c] | kutu[k]) & b:
+                    return False
+                satir[s] |= b
+                sutun[c] |= b
+                kutu[k] |= b
+
+        def say(i):
+            if i == len(bos):
+                return 1
+            en_az = 10
+            for j in range(i, len(bos)):
+                s, c, k = bos[j]
+                aday = 1022 & ~(satir[s] | sutun[c] | kutu[k])
+                if not aday:
+                    return 0
+                if aday.bit_count() < en_az:
+                    en_az, secim, mask = aday.bit_count(), j, aday
+                    if en_az == 1:
+                        break
+            bos[i], bos[secim] = bos[secim], bos[i]
+            s, c, k = bos[i]
+            toplam = 0
+            while mask and toplam < 2:
+                b = mask & -mask
+                mask -= b
+                satir[s] |= b
+                sutun[c] |= b
+                kutu[k] |= b
+                toplam += say(i + 1)
+                satir[s] ^= b
+                sutun[c] ^= b
+                kutu[k] ^= b
+            bos[i], bos[secim] = bos[secim], bos[i]
+            return toplam
+
+        return say(0) == 1
 
     def kural_uygun_mu(self, satir, sutun, sayi):
         for i in range(9):
@@ -61,15 +111,15 @@ class Sudoku(SureliOyun):
 
     def hamle_yap(self, satir, sutun, sayi):
         if self.bitti:
-            raise Exception("Oyun bitti")
+            raise RuntimeError("Oyun bitti")
         if [satir, sutun] not in self.bos_hucreler:
-            raise Exception("Bu hücre değiştirilemez")
+            raise ValueError("Bu hücre değiştirilemez")
         if sayi == 0:
             self.tahta[satir][sutun] = 0
             return True
         if sayi < 1 or sayi > 9:
-            raise Exception("Sayı 1 ile 9 arasında olmalı")
-        if not self.kural_uygun_mu(satir, sutun, sayi):
+            raise ValueError("Sayı 1 ile 9 arasında olmalı")
+        if self.cozum[satir][sutun] != sayi:
             self.hata_sayisi += 1
             return False
         self.tahta[satir][sutun] = sayi
@@ -77,10 +127,14 @@ class Sudoku(SureliOyun):
             self.bitir()
         return True
 
-    def ipucu_al(self):
+    def ipucu_al(self, secim=None):
+        if self.bitti:
+            return None
         if self.ipucu_hakki == 0:
-            raise Exception("İpucu hakkınız kalmadı")
-        for hucre in self.bos_hucreler:
+            raise ValueError("İpucu hakkınız kalmadı")
+        for hucre in (
+            [list(secim)] if secim and list(secim) in self.bos_hucreler else []
+        ) + self.bos_hucreler:
             satir = hucre[0]
             sutun = hucre[1]
             if self.tahta[satir][sutun] != self.cozum[satir][sutun]:
@@ -105,7 +159,6 @@ class Sudoku(SureliOyun):
             self.skor = 0
             return 0
         puan = 1500 - self.gecen_sure() - self.hata_sayisi * 20 - self.kullanilan_ipucu * 50
-        if puan < 100:
-            puan = 100
+        puan = max(puan, 100)
         self.skor = puan * self.zorluk_carpani()
         return self.skor

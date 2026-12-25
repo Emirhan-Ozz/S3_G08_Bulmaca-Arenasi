@@ -1,126 +1,90 @@
-import customtkinter as ctk
-from tkinter import messagebox
-
-from modeller.mayin_tarlasi import MayinTarlasi
+from .tuval import MINT
 
 
-class HucreButonu(ctk.CTkButton):
-    def __init__(self, master, ekran, satir, sutun):
-        super().__init__(master, text="", width=36, height=36, font=("Arial", 16, "bold"), command=self.tiklandi)
-        self.ekran = ekran
-        self.satir = satir
-        self.sutun = sutun
-        self.bind("<Button-3>", self.sag_tiklandi)
+class MayinEkrani:
+    def ac(self, s, c, bayrak=False):
+        g = self.oyun
+        if bayrak:
+            g.bayrak_koy(s, c)
+        else:
+            g.hucre_ac(s, c)
+        self.kontrol()
 
-    def tiklandi(self):
-        self.ekran.hucre_tiklandi(self.satir, self.sutun)
-
-    def sag_tiklandi(self, event):
-        self.ekran.bayrak_tiklandi(self.satir, self.sutun)
-
-
-class MayinEkrani(ctk.CTkFrame):
-    def __init__(self, master, uygulama):
-        super().__init__(master)
-        self.uygulama = uygulama
-        self.oyun = MayinTarlasi(self.uygulama.secili_zorluk, self.uygulama.aktif_kullanici.id)
-        self.butonlar = []
-
-        baslik = ctk.CTkLabel(self, text=f"Mayın Tarlası - {self.oyun.zorluk}", font=("Arial", 28, "bold"))
-        baslik.pack(pady=(15, 5))
-
-        bilgi = ctk.CTkFrame(self, fg_color="transparent")
-        bilgi.pack(pady=(0, 5))
-        self.sure_yazisi = ctk.CTkLabel(bilgi, text="Süre: 00:00", width=140)
-        self.sure_yazisi.grid(row=0, column=0, padx=10)
-        self.bayrak_yazisi = ctk.CTkLabel(bilgi, text=f"Kalan Bayrak: {self.oyun.mayin_sayisi}", width=140)
-        self.bayrak_yazisi.grid(row=0, column=1, padx=10)
-
-        tahta = ctk.CTkFrame(self, fg_color="transparent")
-        tahta.pack()
-        for satir in range(self.oyun.boyut):
-            buton_satiri = []
-            for sutun in range(self.oyun.boyut):
-                buton = HucreButonu(tahta, self, satir, sutun)
-                buton.grid(row=satir, column=sutun, padx=1, pady=1)
-                buton_satiri.append(buton)
-            self.butonlar.append(buton_satiri)
-
-        menu_butonu = ctk.CTkButton(self, text="Menüye Dön", width=200, command=self.menuye_don)
-        menu_butonu.pack(pady=10)
-
-        self.oyun.baslat()
-        self.sure_guncelle()
-
-    def hucre_tiklandi(self, satir, sutun):
-        if self.oyun.bitti:
-            return
-        self.oyun.hucre_ac(satir, sutun)
-        self.tahtayi_guncelle()
-        self.bitis_kontrol()
-
-    def bayrak_tiklandi(self, satir, sutun):
-        self.oyun.bayrak_koy(satir, sutun)
-        self.tahtayi_guncelle()
-
-    def tahtayi_guncelle(self):
-        bayrak_sayisi = 0
-        sayi_renkleri = {
-            1: "#60a5fa",
-            2: "#4ade80",
-            3: "#f87171",
-            4: "#c084fc",
-            5: "#fb923c",
-            6: "#2dd4bf",
-            7: "#f9fafb",
-            8: "#9ca3af"
-        }
-        for satir in range(self.oyun.boyut):
-            for sutun in range(self.oyun.boyut):
-                buton = self.butonlar[satir][sutun]
-                if self.oyun.patladi and self.oyun.mayinlar[satir][sutun]:
-                    buton.configure(text="*", fg_color="#b91c1c", text_color="white")
-                elif self.oyun.acik[satir][sutun]:
-                    sayi = self.oyun.komsu_mayin_sayisi(satir, sutun)
-                    if sayi == 0:
-                        buton.configure(text="", fg_color="gray25", hover_color="gray25")
-                    else:
-                        buton.configure(text=str(sayi), fg_color="gray25", hover_color="gray25", text_color=sayi_renkleri[sayi])
-                elif self.oyun.bayraklar[satir][sutun]:
-                    buton.configure(text="F", fg_color="#d97706", text_color="white")
-                else:
-                    buton.configure(text="", fg_color="#1f6aa5")
-                if self.oyun.bayraklar[satir][sutun]:
-                    bayrak_sayisi += 1
-        kalan = self.oyun.mayin_sayisi - bayrak_sayisi
-        self.bayrak_yazisi.configure(text=f"Kalan Bayrak: {kalan}")
-        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
-
-    def sure_guncelle(self):
-        if not self.winfo_exists():
-            return
-        if self.oyun.bitti:
-            return
-        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
-        self.after(1000, self.sure_guncelle)
-
-    def bitis_kontrol(self):
-        if not self.oyun.oyun_bitti_mi():
-            return
-        if not self.oyun.kazandi_mi():
-            cevap = messagebox.askyesno("Oyun Bitti", f"Mayına bastınız!\nSüre: {self.oyun.sure_yazisi()}\n\nTekrar oynamak ister misiniz?")
-            if cevap:
-                self.uygulama.ekran_degistir("mayin")
-            return
-        puan = self.oyun.skor_hesapla()
-        sure = self.oyun.gecen_sure()
-        try:
-            self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "Mayın Tarlası", self.oyun.zorluk, puan, sure)
-        except Exception as hata:
-            messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
-        cevap = messagebox.askyesno("Tebrikler", f"Tüm mayınları buldunuz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}\n\nTekrar oynamak ister misiniz?")
-        if cevap:
-            self.uygulama.ekran_degistir("mayin")
-
-    def menuye_don(self):
-        self.uygulama.ekran_degistir("menu")
+    def mayin(self):
+        g = self.oyun
+        w = 540 / g.boyut
+        renk = [
+            None,
+            self.mint,
+            self.purple,
+            self.gold,
+            self.red,
+            self.fg,
+            self.muted,
+            self.fg,
+            self.fg,
+        ]
+        for s in range(g.boyut):
+            for c in range(g.boyut):
+                x, y = 90 + w * c, 192 + w * s
+                acik = g.acik[s][c]
+                bomb = g.bitti and g.mayinlar[s][c]
+                arka = self.bg if acik else self.alt
+                self.kutu(
+                    x + 2,
+                    y + 2,
+                    w - 4,
+                    w - 4,
+                    self.red if bomb and acik else arka,
+                    7,
+                    None if acik else self.line,
+                )
+                if bomb:
+                    self.gorsel("game1", x + 6, y + 6, w - 12, w - 12)
+                elif acik:
+                    n = g.komsu_mayin_sayisi(s, c)
+                    if n:
+                        self.yazi(x + w / 2, y + w / 2, n, w * 0.4, renk[n], 1, "center")
+                elif g.bayraklar[s][c]:
+                    self.simge("flag", x + w / 2, y + w / 2, self.gold, w * 0.52)
+                if not acik and not g.bitti:
+                    self.alan(
+                        x,
+                        y,
+                        w,
+                        w,
+                        lambda s=s, c=c: self.ac(s, c, self.bayrak),
+                        lambda s=s, c=c: self.ac(s, c, True),
+                        False,
+                    )
+        self.bilgiler(
+            [
+                ("Mayın", g.mayin_sayisi),
+                ("Bayrak", g.mayin_sayisi - sum(map(sum, g.bayraklar))),
+                ("Açık", sum(map(sum, g.acik)) - int(g.patladi)),
+            ]
+        )
+        self.buton(
+            740,
+            335,
+            360,
+            54,
+            "Bayrak modu   •   " + ("Açık" if self.bayrak else "Kapalı"),
+            lambda: self.ayarla("bayrak", not self.bayrak),
+            MINT if self.bayrak else None,
+            "flag",
+            17,
+        )
+        self.yazi(740, 449, "Nasıl oynanır?", 20, b=1)
+        for j, ad in enumerate(
+            [
+                "Sol tıkla bir kare aç. Sağ tıkla mayın",
+                "olduğunu düşündüğün kareyi işaretle.",
+                "",
+                "Her sayı, çevresindeki sekiz karede",
+                "bulunan mayın sayısını gösterir.",
+                "",
+                "Tüm güvenli kareleri açarak kazan.",
+            ]
+        ):
+            self.yazi(740, 498 + 27 * j, ad, 17, self.muted)

@@ -1,164 +1,108 @@
-import customtkinter as ctk
-from tkinter import messagebox
-
-from modeller.sudoku import Sudoku
+from .tuval import INK, MINT, PURPLE
 
 
-class HucreButonu(ctk.CTkButton):
-    def __init__(self, master, ekran, satir, sutun):
-        super().__init__(master, text="", width=42, height=42, font=("Arial", 18), command=self.tiklandi)
-        self.ekran = ekran
-        self.satir = satir
-        self.sutun = sutun
-
-    def tiklandi(self):
-        self.ekran.hucre_sec(self.satir, self.sutun)
-
-
-class SayiButonu(ctk.CTkButton):
-    def __init__(self, master, ekran, sayi, yazi):
-        super().__init__(master, text=yazi, width=42, height=36, command=self.tiklandi)
-        self.ekran = ekran
-        self.sayi = sayi
-
-    def tiklandi(self):
-        self.ekran.sayi_yaz(self.sayi)
-
-
-class SudokuEkrani(ctk.CTkFrame):
-    def __init__(self, master, uygulama):
-        super().__init__(master)
-        self.uygulama = uygulama
-        self.oyun = Sudoku(self.uygulama.secili_zorluk, self.uygulama.aktif_kullanici.id)
-        self.secili = None
-        self.butonlar = []
-
-        baslik = ctk.CTkLabel(self, text=f"Sudoku - {self.oyun.zorluk}", font=("Arial", 28, "bold"))
-        baslik.pack(pady=(15, 5))
-
-        bilgi = ctk.CTkFrame(self, fg_color="transparent")
-        bilgi.pack(pady=(0, 5))
-        self.sure_yazisi = ctk.CTkLabel(bilgi, text="Süre: 00:00", width=140)
-        self.sure_yazisi.grid(row=0, column=0, padx=10)
-        self.hata_yazisi = ctk.CTkLabel(bilgi, text="Hata: 0", width=260)
-        self.hata_yazisi.grid(row=0, column=1, padx=10)
-        self.ipucu_butonu = ctk.CTkButton(bilgi, text=f"İpucu ({self.oyun.ipucu_hakki})", width=120, command=self.ipucu_al)
-        self.ipucu_butonu.grid(row=0, column=2, padx=10)
-
-        tahta = ctk.CTkFrame(self, fg_color="transparent")
-        tahta.pack()
-        for satir in range(9):
-            buton_satiri = []
-            for sutun in range(9):
-                buton = HucreButonu(tahta, self, satir, sutun)
-                ust = 1
-                sol = 1
-                if satir % 3 == 0:
-                    ust = 5
-                if sutun % 3 == 0:
-                    sol = 5
-                buton.grid(row=satir, column=sutun, padx=(sol, 1), pady=(ust, 1))
-                buton_satiri.append(buton)
-            self.butonlar.append(buton_satiri)
-
-        sayilar = ctk.CTkFrame(self, fg_color="transparent")
-        sayilar.pack(pady=10)
-        for sayi in range(1, 10):
-            sayi_butonu = SayiButonu(sayilar, self, sayi, str(sayi))
-            sayi_butonu.grid(row=0, column=sayi - 1, padx=2)
-        sil_butonu = SayiButonu(sayilar, self, 0, "Sil")
-        sil_butonu.grid(row=0, column=9, padx=2)
-
-        menu_butonu = ctk.CTkButton(self, text="Menüye Dön", width=200, command=self.menuye_don)
-        menu_butonu.pack(pady=5)
-
-        self.tahtayi_guncelle()
-        self.oyun.baslat()
-        self.sure_guncelle()
-
-    def tahtayi_guncelle(self):
-        for satir in range(9):
-            for sutun in range(9):
-                buton = self.butonlar[satir][sutun]
-                sayi = self.oyun.tahta[satir][sutun]
-                if sayi == 0:
-                    buton.configure(text="")
-                else:
-                    buton.configure(text=str(sayi))
-                ayni_bolge = False
-                if self.secili is not None:
-                    secili_satir = self.secili[0]
-                    secili_sutun = self.secili[1]
-                    if satir == secili_satir or sutun == secili_sutun:
-                        ayni_bolge = True
-                    if satir // 3 == secili_satir // 3 and sutun // 3 == secili_sutun // 3:
-                        ayni_bolge = True
-                if [satir, sutun] not in self.oyun.bos_hucreler:
-                    if ayni_bolge:
-                        buton.configure(fg_color="gray35")
-                    else:
-                        buton.configure(fg_color="gray25")
-                elif self.secili == [satir, sutun]:
-                    buton.configure(fg_color="#d97706")
-                elif ayni_bolge:
-                    buton.configure(fg_color="#3b8ed0")
-                else:
-                    buton.configure(fg_color="#1f6aa5")
-
-    def hucre_sec(self, satir, sutun):
-        if [satir, sutun] not in self.oyun.bos_hucreler:
-            return
-        self.secili = [satir, sutun]
-        self.tahtayi_guncelle()
-
-    def sayi_yaz(self, sayi):
-        if self.secili is None:
-            messagebox.showinfo("Bilgi", "Önce bir hücre seçin")
-            return
-        try:
-            sonuc = self.oyun.hamle_yap(self.secili[0], self.secili[1], sayi)
-        except Exception as hata:
-            messagebox.showerror("Hata", str(hata))
-            return
-        if not sonuc:
-            self.hata_yazisi.configure(text=f"Hata: {self.oyun.hata_sayisi}  ·  {sayi} buraya uymuyor", text_color="#ef4444")
+class SudokuEkrani:
+    def sayi(self, n):
+        g = self.oyun
+        s, c = self.secim
+        if [s, c] not in g.bos_hucreler:
+            self.uyari = "Boş bir kare seç."
+        elif self.kalem and n and not g.tahta[s][c]:
+            self.notlar.setdefault((s, c), set()).symmetric_difference_update({n})
+            self.uyari = ""
+        elif not g.hamle_yap(s, c, n):
+            self.uyari = "Yanlış sayı.   −20 puan"
         else:
-            self.hata_yazisi.configure(text=f"Hata: {self.oyun.hata_sayisi}", text_color=("gray14", "gray84"))
-        self.tahtayi_guncelle()
-        self.bitis_kontrol()
+            self.notlar.pop((s, c), None)
+            self.uyari = ""
+            if n:
+                for (a, b), degerler in self.notlar.items():
+                    if a == s or b == c or (a // 3, b // 3) == (s // 3, c // 3):
+                        degerler.discard(n)
+        self.kontrol()
 
-    def ipucu_al(self):
-        try:
-            hucre = self.oyun.ipucu_al()
-        except Exception as hata:
-            messagebox.showerror("Hata", str(hata))
-            return
-        if hucre is None:
-            return
-        self.secili = None
-        self.ipucu_butonu.configure(text=f"İpucu ({self.oyun.ipucu_hakki})")
-        self.tahtayi_guncelle()
-        self.bitis_kontrol()
+    def ipucu(self):
+        if self.oyun.ipucu_hakki:
+            hucre = self.oyun.ipucu_al(self.secim)
+            if hucre:
+                self.secim = tuple(hucre)
+                self.notlar.pop(self.secim, None)
+                self.uyari = "İpucu kullanıldı.   −50 puan"
+            self.kontrol()
 
-    def sure_guncelle(self):
-        if not self.winfo_exists() or self.oyun.bitti:
-            return
-        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
-        self.after(1000, self.sure_guncelle)
+    def sec(self, s, c):
+        self.uyari = ""
+        self.ayarla("secim", (s % 9, c % 9))
 
-    def bitis_kontrol(self):
-        if not self.oyun.bitti:
-            return
-        puan = self.oyun.skor_hesapla()
-        sure = self.oyun.gecen_sure()
-        self.sure_yazisi.configure(text=f"Süre: {self.oyun.sure_yazisi()}")
-        try:
-            self.uygulama.veritabani.skor_ekle(self.oyun.kullanici_id, "Sudoku", self.oyun.zorluk, puan, sure)
-        except Exception as hata:
-            messagebox.showerror("Hata", f"Skor kaydedilemedi: {hata}")
-        cevap = messagebox.askyesno("Tebrikler", f"Sudoku'yu çözdünüz!\nSüre: {self.oyun.sure_yazisi()}\nPuan: {puan}\n\nTekrar oynamak ister misiniz?")
-        if cevap:
-            self.uygulama.ekran_degistir("sudoku")
-
-    def menuye_don(self):
-        self.uygulama.ekran_degistir("menu")
+    def sudoku(self):
+        g = self.oyun
+        a, b = self.secim
+        for s, row in enumerate(g.tahta):
+            for c, n in enumerate(row):
+                x, y = 90 + c * 60, 192 + s * 60
+                secili = (s, c) == self.secim
+                arka = self.panel
+                if a == s or b == c or (s // 3, c // 3) == (a // 3, b // 3):
+                    arka = self.alt
+                if n and g.tahta[a][b] == n:
+                    arka = "#544379" if not self.acik else "#d6c3fc"
+                self.kutu(x, y, 60, 60, PURPLE if secili else arka, 0)
+                renk = INK if secili else self.mint if [s, c] in g.bos_hucreler else self.fg
+                if n:
+                    self.yazi(x + 30, y + 29, n, 27, renk, 1, "center")
+                else:
+                    for z in self.notlar.get((s, c), ()):
+                        self.yazi(
+                            x + 10 + (z - 1) % 3 * 20,
+                            y + 10 + (z - 1) // 3 * 20,
+                            z,
+                            14,
+                            renk,
+                            1,
+                            "center",
+                        )
+                self.alan(x, y, 60, 60, lambda s=s, c=c: self.sec(s, c), tab=False)
+        for i in range(10):
+            w = 3 if i % 3 == 0 else 1
+            c = self.muted if i % 3 == 0 else self.line
+            self.cizgi(90, 192 + i * 60, 630, 192 + i * 60, c, w)
+            self.cizgi(90 + i * 60, 192, 90 + i * 60, 732, c, w)
+        self.bilgiler(
+            [
+                ("Kalan", sum(r.count(0) for r in g.tahta)),
+                ("Hata", g.hata_sayisi),
+                ("İpucu", g.ipucu_hakki),
+            ]
+        )
+        for i in range(9):
+            self.buton(
+                740 + i % 3 * 124,
+                331 + i // 3 * 67,
+                112,
+                55,
+                str(i + 1),
+                lambda i=i: self.sayi(i + 1),
+                n=21,
+            )
+        self.buton(740, 540, 112, 45, "Sil", lambda: self.sayi(0))
+        self.buton(
+            864,
+            540,
+            112,
+            45,
+            "Notlar",
+            lambda: self.ayarla("kalem", not self.kalem),
+            MINT if self.kalem else None,
+        )
+        self.buton(988, 540, 112, 45, "İpucu", self.ipucu, PURPLE if g.ipucu_hakki else None)
+        self.yazi(
+            740,
+            618,
+            self.uyari
+            or ("Not modu açık" if self.kalem else "Bir kare seç ve 1–9 arası sayı gir."),
+            16,
+            self.gold if self.uyari else self.muted,
+            1,
+        )
+        self.yazi(740, 659, "Her satır, sütun ve 3 × 3 kutuda her", 16, self.muted)
+        self.yazi(740, 685, "sayı yalnızca bir kez bulunmalı.", 16, self.muted)

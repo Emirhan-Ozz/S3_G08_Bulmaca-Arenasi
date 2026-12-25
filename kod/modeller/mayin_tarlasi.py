@@ -4,7 +4,8 @@ from modeller.sureli_oyun import SureliOyun
 
 
 class MayinTarlasi(SureliOyun):
-    def __init__(self, zorluk, kullanici_id):
+    def __init__(self, zorluk, kullanici_id, seed=None):
+        self.rng = random.Random(seed)
         super().__init__("Mayın Tarlası", zorluk, kullanici_id)
         match self.zorluk:
             case "Kolay":
@@ -32,25 +33,17 @@ class MayinTarlasi(SureliOyun):
             self.bayraklar.append(bayrak_satiri)
         self.patladi = False
         self.ilk_tiklama = True
-        self.mayinlari_yerlestir()
 
-    def mayinlari_yerlestir(self):
-        yerlesen = 0
-        while yerlesen < self.mayin_sayisi:
-            satir = random.randint(0, self.boyut - 1)
-            sutun = random.randint(0, self.boyut - 1)
-            if not self.mayinlar[satir][sutun]:
-                self.mayinlar[satir][sutun] = True
-                yerlesen += 1
-
-    def mayini_tasi(self, satir, sutun):
-        while True:
-            yeni_satir = random.randint(0, self.boyut - 1)
-            yeni_sutun = random.randint(0, self.boyut - 1)
-            if not self.mayinlar[yeni_satir][yeni_sutun]:
-                self.mayinlar[yeni_satir][yeni_sutun] = True
-                self.mayinlar[satir][sutun] = False
-                return
+    def mayinlari_yerlestir(self, satir, sutun):
+        # İlk hamlede hem seçilen kare hem de sekiz komşusu güvenli.
+        uygun = [
+            (s, c)
+            for s in range(self.boyut)
+            for c in range(self.boyut)
+            if max(abs(s - satir), abs(c - sutun)) > 1
+        ]
+        for s, c in self.rng.sample(uygun, self.mayin_sayisi):
+            self.mayinlar[s][c] = True
 
     def komsu_mayin_sayisi(self, satir, sutun):
         sayi = 0
@@ -69,8 +62,7 @@ class MayinTarlasi(SureliOyun):
             return
         if self.ilk_tiklama:
             self.ilk_tiklama = False
-            if self.mayinlar[satir][sutun]:
-                self.mayini_tasi(satir, sutun)
+            self.mayinlari_yerlestir(satir, sutun)
         if self.mayinlar[satir][sutun]:
             self.acik[satir][sutun] = True
             self.patladi = True
@@ -97,7 +89,7 @@ class MayinTarlasi(SureliOyun):
             return
         if self.bayraklar[satir][sutun]:
             self.bayraklar[satir][sutun] = False
-        else:
+        elif sum(map(sum, self.bayraklar)) < self.mayin_sayisi:
             self.bayraklar[satir][sutun] = True
 
     def kazandi_mi(self):
@@ -110,15 +102,12 @@ class MayinTarlasi(SureliOyun):
         return True
 
     def oyun_bitti_mi(self):
-        if self.patladi or self.kazandi_mi():
-            return True
-        return False
+        return bool(self.patladi or self.kazandi_mi())
 
     def skor_hesapla(self):
         if self.kazandi_mi():
             puan = (1000 - self.gecen_sure()) * self.zorluk_carpani()
-            if puan < 100:
-                puan = 100
+            puan = max(puan, 100)
         else:
             puan = 0
         self.skor = puan

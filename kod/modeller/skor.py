@@ -16,9 +16,9 @@ class Skor:
     @puan.setter
     def puan(self, deger):
         if not isinstance(deger, int):
-            raise Exception("Puan tam sayı olmalı")
+            raise TypeError("Puan tam sayı olmalı")
         if deger < 0:
-            raise Exception("Puan negatif olamaz")
+            raise ValueError("Puan negatif olamaz")
         self._puan = deger
 
     def sure_yazisi(self):

@@ -4,3 +4,9 @@ __pycache__/
 .idea/
 *.db
 deneme.py
+*.db-*
+ayarlar.json
+*.exe
+build/
+dist/
+.ruff_cache/

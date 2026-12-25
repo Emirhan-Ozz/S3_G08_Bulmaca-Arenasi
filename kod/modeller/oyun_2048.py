@@ -1,10 +1,11 @@
 import random
 
-from modeller.oyun import Oyun
+from modeller.sureli_oyun import SureliOyun
 
 
-class Oyun2048(Oyun):
-    def __init__(self, zorluk, kullanici_id):
+class Oyun2048(SureliOyun):
+    def __init__(self, zorluk, kullanici_id, seed=None):
+        self.rng = random.Random(seed)
         super().__init__("2048", zorluk, kullanici_id)
         self.toplanan_puan = 0
         self.hamle_sayisi = 0
@@ -32,8 +33,9 @@ class Oyun2048(Oyun):
                     bos_hucreler.append([satir, sutun])
         if len(bos_hucreler) == 0:
             return
-        hucre = random.choice(bos_hucreler)
-        if random.randint(1, 10) == 1:
+        hucre = self.rng.choice(bos_hucreler)
+        self.yeni = tuple(hucre)
+        if self.rng.randint(1, 10) == 1:
             self.tahta[hucre[0]][hucre[1]] = 4
         else:
             self.tahta[hucre[0]][hucre[1]] = 2
@@ -71,7 +73,7 @@ class Oyun2048(Oyun):
 
     def hamle_yap(self, yon):
         if yon not in ["sol", "sag", "yukari", "asagi"]:
-            raise Exception("Yön sol, sag, yukari veya asagi olmalı")
+            raise ValueError("Yön sol, sag, yukari veya asagi olmalı")
         if self.bitti:
             return False
         degisti = False
@@ -110,8 +112,7 @@ class Oyun2048(Oyun):
         en_buyuk = 0
         for satir in self.tahta:
             for sayi in satir:
-                if sayi > en_buyuk:
-                    en_buyuk = sayi
+                en_buyuk = max(en_buyuk, sayi)
         return en_buyuk
 
     def kazandi_mi(self):
@@ -119,7 +120,7 @@ class Oyun2048(Oyun):
 
     def oyun_bitti_mi(self):
         if self.kazandi_mi() or not self.hamle_var_mi():
-            self.bitti = True
+            self.bitir()
         return self.bitti
 
     def skor_hesapla(self):
