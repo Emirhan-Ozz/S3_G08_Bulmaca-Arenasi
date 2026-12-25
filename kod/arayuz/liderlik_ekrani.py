@@ -114,6 +114,10 @@ class LiderlikEkrani:
                     self.alan(x, y - 15, 37, 31, lambda d=d: self.ayarla("no", self.no + d))
                 self.simge(icon, x + 18, y, self.fg if aktif else self.line, 16)
 
+    def oyuncu_simgesi(self, uid):
+        ikon = self.simgeler.get(uid, 0)
+        return f"game{ikon - 1}" if 1 <= ikon <= len(OYUNLAR) else f"avatar{abs(uid) % 5}"
+
     def podyum(self, rows):
         for yer, x in [(1, 60), (2, 798), (0, 429)]:
             c = ["#ffda75", "#d8e3ff", "#ffaf7d"][yer]
@@ -137,7 +141,7 @@ class LiderlikEkrani:
                 continue
             row = rows[yer]
             v = y + h - 55
-            self.gorsel("avatar" + str(abs(row["kullanici_id"]) % 5), x + 23, v - 24, 56, 48)
+            self.gorsel(self.oyuncu_simgesi(row["kullanici_id"]), x + 23, v - 24, 56, 48)
             self.yazi(x + 95, v - 17, row["kullanici_adi"], 18, "#ffffff", 1, width=150)
             if yer == 0:
                 self.gorsel("crown", x + 32, v - 51, 40, 24)
@@ -204,7 +208,17 @@ class LiderlikEkrani:
                 "#ffe298" if kupa else None,
                 "cup",
             )
-            self.secenek(60, 152, 1080, 42, OYUNLAR, i, lambda j: self.filtre("oyun_filtre", j))
+            self.buton(
+                60,
+                153,
+                1080,
+                40,
+                (OYUNLAR[i] + "    •    Oyun değiştir")
+                if not kupa
+                else "Tüm oyunlar    •    Oyun seç",
+                lambda: self.liste_ac("liderlik"),
+                icon="game",
+            )
             self.secenek(
                 60,
                 202,
@@ -219,18 +233,19 @@ class LiderlikEkrani:
                 202,
                 363,
                 40,
-                ["Her zaman", "7 gün", "Bugün"],
+                ["Tümü", "30 gün", "7 gün", "Bugün"],
                 self.donem,
                 lambda j: self.filtre("donem", j),
             )
         z = ZORLUKLAR[self.z_filtre - 1] if self.z_filtre else None
-        gun = [0, 7, 1][self.donem]
+        gun = [0, 30, 7, 1][self.donem]
 
         def tablo(indeks):
             if self.demo:
                 return ornekler(indeks, z, gun, daily, self.hiz)
             return self.db.siralama(OYUNLAR[indeks], z, gun, daily, self.hiz)
 
+        self.simgeler = dict(self.db.baglanti.execute("SELECT oyuncu,avatar FROM tercihler"))
         rows = kupa_hesapla(tablo(j) for j in range(len(OYUNLAR))) if kupa else tablo(i)
         if not rows:
             self.gorsel("arena", 60, 269, 1080, 211, 20)
@@ -240,7 +255,7 @@ class LiderlikEkrani:
             self.yazi(
                 600,
                 530,
-                "Dokuz oyundaki derecelerini bir araya getir."
+                "Yirmi oyundaki derecelerini bir araya getir."
                 if kupa
                 else "Her oyuncunun en hızlı galibiyeti listelenir."
                 if self.hiz
@@ -318,10 +333,10 @@ class LiderlikEkrani:
                 self.kutu(69, y - 21, 1062, 42, self.alt, 8)
             c = self.mint if ben else self.fg
             self.yazi(97, y, "#" + str(r["sira"]), 16, c, 1)
-            self.gorsel("avatar" + str(abs(r["kullanici_id"]) % 5), 192, y - 12, 28, 24)
+            self.gorsel(self.oyuncu_simgesi(r["kullanici_id"]), 192, y - 12, 28, 24)
             self.yazi(235, y, r["kullanici_adi"] + ("   (sen)" if ben else ""), 16, c, 1, width=257)
             if kupa:
-                self.yazi(522, y, f"{r['oyun']} / 9", 16, c, 1)
+                self.yazi(522, y, f"{r['oyun']} / 20", 16, c, 1)
                 self.yazi(677, y, r["birinci"], 16, self.gold, 1)
                 self.yazi(827, y, r["podyum"], 16, c)
                 self.yazi(1084, y, puan(r["puan"]), 18, self.mint, 1, "e")

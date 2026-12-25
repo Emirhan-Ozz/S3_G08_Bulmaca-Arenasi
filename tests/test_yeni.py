@@ -56,7 +56,7 @@ def tamamla(i, g, oyna):
 
 class YeniOyunTesti(unittest.TestCase):
     def test_uretim_ve_bitis(self):
-        for i, kart in enumerate(KATALOG[3:], 3):
+        for i, kart in enumerate(KATALOG[3:9], 3):
             for z in ZORLUKLAR:
                 for seed in range(16):
                     with self.subTest(oyun=kart.ad, zorluk=z, seed=seed):
@@ -126,5 +126,5 @@ class YeniOyunTesti(unittest.TestCase):
         db.skor_ekle(1, "Sudoku", "Kolay", 1000, 15)
         db.tablolari_olustur()
         db.tablolari_olustur()
-        self.assertEqual(len(db.ozet(1)), 9)
+        self.assertEqual(len(db.ozet(1)), 20)
         self.assertEqual(db.siralama("Sudoku")[0]["puan"], 1000)

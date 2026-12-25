@@ -7,12 +7,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kod"))
 from main import Uygulama
+from test_v2 import bitir
 from test_yeni import tamamla
 
 
 class Arayuz(unittest.TestCase):
     def test_tur(self):
         app = Uygulama(":memory:")
+        app.efekt = False
         hatalar = []
         app.report_callback_exception = lambda *e: hatalar.append(e)
         app.update()
@@ -35,7 +37,7 @@ class Arayuz(unittest.TestCase):
         al(name="Ayşe Test", id="test1", pw="ornek123", again="ornek123")
         tik(740, 646)
         self.assertEqual(app.isim, "test1")
-        tik(260, 430)
+        tik(146, 490)
         self.assertEqual(app.i, 0)
         app.oyun_tusu("Escape")
         self.assertEqual(app.durum, "bekle")
@@ -69,7 +71,7 @@ class Arayuz(unittest.TestCase):
         self.assertEqual(len(app.db.gecmis(app.uid)), 3)
         for i in range(3, 9):
             app.git("menu")
-            tik(265 + 365 * (i % 3), 430 + 143 * (i // 3))
+            tik(146 + 218 * (i % 5), 490 + 213 * (i // 5))
             self.assertEqual(app.i, i)
             app.oyun_tusu("Escape")
             app.oyun_tusu("Escape")
@@ -92,13 +94,70 @@ class Arayuz(unittest.TestCase):
             app.lider_ac(i)
             app.update()
         app.git("menu")
-        tik(300, 290)
+        tik(1020, 766)
         self.assertEqual(app.oyun_filtre, -1)
         self.assertEqual(len(app.db.gecmis(app.uid)), 9)
         tik(595, 120)
         self.assertTrue(app.hiz)
         tik(305, 175)
+        tik(680, 215)
         self.assertEqual(app.oyun_filtre, 2)
+        self.assertEqual(hatalar, [])
+        for i in range(9, 20):
+            app.git("menu")
+            if i > 9:
+                tik(670, 766)
+            j = i % 10
+            tik(146 + 218 * (j % 5), 490 + 213 * (j // 5))
+            self.assertEqual(app.i, i)
+            bitir(i, app.oyun, app.yeni_hamle)
+            self.assertEqual(app.durum, "son", app.oyun.ad)
+            self.assertTrue(app.kaydedildi)
+        app.git("istatistik")
+        self.assertEqual(len(app.veri["rozet"]), 50)
+        self.assertEqual(len(app.veri["rows"]), 20)
+        for i in range(6):
+            app.filtre("sekme", i)
+        app.git("menu")
+        app.favori(19)
+        app.git("menu")
+        self.assertIn(19, app.fav)
+        app.git("rekabet")
+        al(ad1="Ece")
+        app.liste_ac("rekabet")
+        app.oyun_sec(10)
+        self.assertEqual(app.girdiler["ad1"].get(), "Ece")
+        app.rekabet_basla()
+        hedef = app.oyun.hedef
+        bitir(10, app.oyun, app.yeni_hamle)
+        tik(834, 545)
+        self.assertEqual(app.sayfa, "devir")
+        tik(633, 550)
+        self.assertEqual(hedef, app.oyun.hedef)
+        bitir(10, app.oyun, app.yeni_hamle)
+        tik(834, 545)
+        self.assertEqual(app.sayfa, "ozet")
+        self.assertEqual(len(app.db.gecmis(app.uid)), 20)
+        app.git("rekabet")
+        app.rekabet_basla()
+        app.dur()
+        tik(826, 524)
+        self.assertEqual(app.turlar[0][:2], (False, 0))
+        app.git("rekabet")
+        app.rekabet_sec("rmod", 1)
+        app.rekabet_basla()
+        app.oyun.baslangic -= 610
+        self.assertTrue(app.sure_kontrol())
+        self.assertFalse(app.kaydedildi)
+        app.git("rekabet")
+        app.rekabet_sec("rmod", 2)
+        app.rekabet_basla()
+        for i in range(9):
+            self.assertEqual(app.i, i)
+            app.atla()
+            tik(840, 543)
+        self.assertEqual(app.sayfa, "ozet")
+        self.assertEqual(len(app.turlar), 9)
         self.assertEqual(hatalar, [])
         app.tema()
         app.git("profil")

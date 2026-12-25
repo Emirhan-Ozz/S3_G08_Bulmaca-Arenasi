@@ -3,10 +3,22 @@
 from dataclasses import dataclass
 
 from modeller.bulmacalar import Hafiza, Isiklar, Kaydirmaca, Labirent
+from modeller.ikinci import (
+    Boru,
+    Hanoi,
+    Kakuro,
+    Kopru,
+    RenkKodu,
+    SayiHedefi,
+    Siralama,
+    Tahmin,
+)
 from modeller.kelime import KelimeAvi
 from modeller.mayin_tarlasi import MayinTarlasi
 from modeller.nonogram import Nonogram
 from modeller.oyun_2048 import Oyun2048
+from modeller.satranc import Satranc
+from modeller.sekiller import Bloklar, Tangram
 from modeller.sudoku import Sudoku
 
 
@@ -93,5 +105,88 @@ KATALOG = (
         "#ffdb75",
         "Bütün ışıkları söndür",
     ),
+    Kart(
+        Kakuro,
+        Kakuro.isim,
+        "kakuro",
+        ("2 × 2", "3 × 3", "4 × 4"),
+        "#d79fff",
+        "Satır ve sütun toplamlarını bul",
+    ),
+    Kart(
+        Tahmin,
+        Tahmin.isim,
+        "tahmin",
+        ("4 harf", "5 harf", "6 harf"),
+        "#6ce4aa",
+        "Gizli kelimeyi altı denemede bul",
+    ),
+    Kart(
+        Boru, Boru.isim, "boru", ("4 × 4", "5 × 5", "6 × 6"), "#70cafa", "Tüm borulara suyu ulaştır"
+    ),
+    Kart(
+        Tangram,
+        Tangram.isim,
+        "tangram",
+        ("4 parça", "6 parça", "7 parça"),
+        "#ffd774",
+        "Geometrik parçaları birleştir",
+    ),
+    Kart(
+        RenkKodu,
+        RenkKodu.isim,
+        "renk_kodu",
+        ("3 hane", "4 hane", "5 hane"),
+        "#eb9ecb",
+        "Gizli renk dizisini bul",
+    ),
+    Kart(
+        Bloklar,
+        Bloklar.isim,
+        "bloklar",
+        ("6 blok", "8 blok", "10 blok"),
+        "#ff9689",
+        "Kırmızı bloğa yol aç",
+    ),
+    Kart(
+        Kopru,
+        Kopru.isim,
+        "kopru",
+        ("9 ada", "16 ada", "25 ada"),
+        "#8adae6",
+        "Tüm adaları birbirine bağla",
+    ),
+    Kart(
+        Siralama,
+        Siralama.isim,
+        "siralama",
+        ("4 renk", "6 renk", "8 renk"),
+        "#b7a2ff",
+        "Renkleri tüplere ayır",
+    ),
+    Kart(
+        Satranc,
+        Satranc.isim,
+        "satranc",
+        ("1 hamle", "2 hamle", "3 hamle"),
+        "#c7d1ef",
+        "İki hamlede mat et",
+    ),
+    Kart(Hanoi, Hanoi.isim, "hanoi", ("3 disk", "4 disk", "5 disk"), "#ffa96f", "Kuleyi sağa taşı"),
+    Kart(
+        SayiHedefi,
+        SayiHedefi.isim,
+        "sayi_hedefi",
+        ("4 sayı", "5 sayı", "6 sayı"),
+        "#9ce484",
+        "Dört işlemle hedefi bul",
+    ),
 )
+GRUPLAR = {
+    "Tümü": list(range(len(KATALOG))),
+    "Sayı": [0, 2, 7, 9, 19],
+    "Mantık": [1, 6, 8, 13, 15, 17],
+    "Kelime": [3, 10],
+    "Görsel": [4, 5, 11, 12, 14, 16, 18],
+}
 OYUNLAR = tuple(k.ad for k in KATALOG)

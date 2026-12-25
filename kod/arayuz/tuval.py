@@ -112,7 +112,18 @@ class Tuval:
         if self.animasyon:
             self.after_cancel(self.animasyon)
             self.animasyon = None
-        renk = LIGHT if self.acik else DARK
+        renk = list(LIGHT if self.acik else DARK)
+        paletler = [
+            ("#0d1020", "#171c30", "#222941", "#303953", "#6ef2cb"),
+            ("#130d25", "#211338", "#352153", "#513370", "#ff94ef"),
+            ("#221923", "#302330", "#473441", "#65505a", "#ffbf7b"),
+            ("#06182b", "#0a253e", "#123857", "#1f5374", "#66e0ff"),
+            ("#091d1b", "#112e29", "#1e4139", "#32584e", "#ade37b"),
+        ]
+        if not self.acik:
+            tema = paletler[self.stil]
+            renk[:4] = tema[:4]
+            renk[6] = tema[4]
         (
             self.bg,
             self.panel,
@@ -140,6 +151,19 @@ class Tuval:
                 "#086a7c",
                 "#b43f23",
                 "#916100",
+                *[
+                    "#7150aa",
+                    "#17714e",
+                    "#126fa5",
+                    "#956700",
+                    "#953873",
+                    "#b73a2b",
+                    "#0c6179",
+                    "#6240b2",
+                    "#3c5591",
+                    "#a94c1e",
+                    "#38631e",
+                ],
             ]
         )
         self.cv.configure(bg=self.bg)
@@ -155,7 +179,7 @@ class Tuval:
         if (
             self.girdiler
             and self.focus_get() not in self.girdiler.values()
-            and self.sayfa != "liderlik"
+            and self.sayfa in ("giris", "profil", "sil", "kayit")
         ):
             next(iter(self.girdiler.values())).focus_set()
         self.cv.configure(cursor="")
@@ -421,7 +445,7 @@ class Tuval:
     def tab(self, e):
         if isinstance(e.widget, tk.Entry):
             return
-        if self.girdiler and self.sayfa != "liderlik":
+        if self.girdiler and self.sayfa in ("giris", "profil", "sil", "kayit"):
             next(iter(self.girdiler.values())).focus_set()
             return "break"
         for _ in self.alanlar:
@@ -432,6 +456,8 @@ class Tuval:
         return "break"
 
     def tik(self, e, sag=False):
+        if self.sayfa == "oyun" and self.durum == "oyna" and self.sure_kontrol():
+            return
         i = self.hedef(e)
         if i >= 0:
             fn = self.alanlar[i][5 if sag else 4]

@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS skorlar (
 CREATE INDEX IF NOT EXISTS oyuncu_gecmisi ON skorlar(kullanici_id, tarih DESC);
 CREATE INDEX IF NOT EXISTS oyun_puani ON skorlar(oyun_id, zorluk, puan DESC);
 
-INSERT OR IGNORE INTO oyunlar(ad) VALUES ('Sudoku'), ('Mayın Tarlası'), ('2048'), ('Kelime Avı'), ('Hafıza'), ('Labirent'), ('Nonogram'), ('Kaydırmaca'), ('Işıklar');
+INSERT OR IGNORE INTO oyunlar(ad) VALUES ('Sudoku'), ('Mayın Tarlası'), ('2048'), ('Kelime Avı'), ('Hafıza'), ('Labirent'), ('Nonogram'), ('Kaydırmaca'), ('Işıklar'), ('Kakuro'), ('Kelime Tahmini'), ('Boru Hattı'), ('Tangram'), ('Renk Kodu'), ('Blok Kaçışı'), ('Köprüler'), ('Renk Sıralama'), ('Satranç'), ('Hanoi'), ('Sayı Hedefi');
 
 -- Örnek sorgu. Her oyuncunun en iyi Sudoku sonucu
 WITH adaylar AS (
@@ -44,3 +44,7 @@ WITH adaylar AS (
 SELECT kullanici_adi, zorluk, puan, sure, tarih
 FROM adaylar WHERE tercih = 1
 ORDER BY puan DESC, sure IS NULL, sure, tarih, id;
+
+CREATE TABLE IF NOT EXISTS tercihler (
+        oyuncu INTEGER PRIMARY KEY REFERENCES kullanicilar(id) ON DELETE CASCADE,
+        avatar INTEGER NOT NULL, cerceve INTEGER NOT NULL, favori TEXT NOT NULL);

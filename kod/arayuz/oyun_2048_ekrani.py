@@ -11,7 +11,7 @@ class Oyun2048Ekrani:
             return
         g.oyun_bitti_mi()
         self.kontrol()
-        if not g.bitti:
+        if not g.bitti and self.hareket:
             self.kayma(onceki, yon)
 
     def kayma(self, onceki, yon):

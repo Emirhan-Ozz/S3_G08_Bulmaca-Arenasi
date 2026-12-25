@@ -1,111 +1,193 @@
 from datetime import date
 
-from modeller.katalog import KATALOG
-from veritabani.veritabani import OYUNLAR, ZORLUKLAR
+from modeller.katalog import GRUPLAR, KATALOG, OYUNLAR
+from veritabani.veritabani import ZORLUKLAR
 
+from .liderlik_ekrani import esle
 from .tuval import INK, puan
 
 
 class MenuEkrani:
     def ust(self):
-        self.kutu(0, 0, 1200, 80, self.bg, 0)
-        self.cizgi(0, 79, 1200, 79)
-        self.gorsel("avatar0", 60, 25, 36, 31)
-        self.yazi(108, 39, "Bulmaca", 23, b=2)
+        self.cizgi(0, 76, 1200, 76)
+        self.gorsel("avatar0", 58, 23, 36, 31)
+        self.yazi(106, 36, "Bulmaca", 22, b=2)
         self.yazi(
-            114 + self.font(self.px(23), 2).measure("Bulmaca") / self.oran,
-            39,
+            112 + self.font(self.px(22), 2).measure("Bulmaca") / self.oran,
+            36,
             "Arenası",
-            23,
+            22,
             self.mint,
             2,
         )
-        self.alan(54, 16, 258, 47, lambda: self.git("menu"))
+        self.alan(54, 16, 250, 47, lambda: self.git("menu"))
         for x, w, ad, icon, page in [
-            (379, 132, "Oyunlar", "game", "menu"),
-            (529, 135, "Liderlik", "cup", "liderlik"),
-            (680, 163, "İstatistikler", "stat", "istatistik"),
+            (320, 125, "Oyunlar", "game", "menu"),
+            (454, 122, "Rekabet", "flag", "rekabet"),
+            (592, 124, "Liderlik", "cup", "liderlik"),
+            (729, 143, "Gelişim", "stat", "istatistik"),
         ]:
             secim = self.sayfa == page
             c = self.mint if secim else self.muted
             if secim:
-                self.cizgi(x + 8, 78, x + w - 8, 78, c, 3)
-            self.simge(icon, x + 23, 40, c, 22)
-            self.yazi(x + 43, 39, ad, 17, c, 1)
+                self.cizgi(x + 5, 75, x + w - 7, 75, c, 3)
+            self.simge(icon, x + 20, 39, c, 21)
+            self.yazi(x + 39, 38, ad, 16, c, 1)
             self.alan(
                 x,
                 16,
                 w,
-                49,
+                48,
                 lambda p=page: self.lider_ac(self.oyun_filtre) if p == "liderlik" else self.git(p),
             )
-        self.kutu(900, 19, 42, 42, self.panel, 12, self.line)
-        self.simge("moon" if self.acik else "sun", 921, 40, self.muted, 21)
-        self.alan(900, 19, 42, 42, self.tema)
-        self.kutu(956, 16, 184, 48, self.panel, 14, self.line)
-        self.gorsel("avatar" + str(self.avatar), 970, 28, 28, 24)
-        self.yazi(1011, 39, self.isim, 16, b=1, width=92)
-        self.simge("down", 1118, 41, self.muted, 17)
-        self.alan(956, 16, 184, 48, lambda: self.git("profil" if self.user else "giris"))
+        self.kutu(890, 17, 45, 44, self.panel, 11, self.line)
+        self.yazi(912, 37, "⚙", 24, self.muted, 0, "center")
+        self.alan(890, 17, 45, 44, lambda: self.git("ayar"))
+        self.kutu(949, 14, 191, 48, self.panel, 14, self.line)
+        self.kutu(957, 20, 40, 36, self.alt, 10, self.cerceve())
+        self.gorsel(self.avatar_resmi(), 964, 26, 26, 23)
+        self.yazi(1007, 37, self.isim if self.user else "Giriş yap", 16, b=1, width=96)
+        self.simge("down", 1118, 39, self.muted, 17)
+        self.alan(949, 14, 191, 48, lambda: self.git("profil" if self.user else "giris"))
 
     def gun(self):
         bugun = date.today()
         return bugun.toordinal() % len(KATALOG), bugun.isoformat()
 
+    def liste_ac(self, yer):
+        self.donus = yer
+        self.git("liste")
+
+    def oyun_sec(self, i):
+        if self.donus == "liderlik":
+            self.lider_ac(i)
+        else:
+            self.sec_oyun = i
+            self.git("rekabet")
+
+    def liste(self):
+        self.yazi(60, 127, "Oyun seç", 29, b=2)
+        self.buton(961, 103, 179, 44, "Geri", lambda: self.git(self.donus), icon="back")
+        for i, k in enumerate(KATALOG):
+            x, y = 60 + i % 4 * 272, 173 + i // 4 * 115
+            self.kutu(x, y, 260, 101, self.panel, 13, self.line)
+            self.gorsel("game" + str(i), x + 9, y + 20, 61, 61)
+            self.yazi(x + 81, y + 41, k.ad, 18, b=1, width=174)
+            self.yazi(x + 81, y + 70, k.bilgi[self.seviye], 14, self.renk[i], 1)
+            self.alan(x, y, 260, 101, lambda i=i: self.oyun_sec(i))
+
+    def katalog_filtre(self, k, v):
+        if getattr(self, k) != v:
+            self.no = 0
+            self.ayarla(k, v)
+
+    def favori(self, i):
+        self.fav.symmetric_difference_update([i])
+        self.tercih_kaydet()
+        self.ciz()
+
     def menu(self):
         i, gun = self.gun()
         best = {r["ad"]: r["rekor"] for r in self.db.ozet(self.uid)}
-        tamam = bool(
-            self.db.baglanti.execute(
-                "SELECT 1 FROM skorlar WHERE kullanici_id=? AND gunluk=? AND kazandi=1",
-                (self.uid, gun),
-            ).fetchone()
-        )
-        self.gorsel("arena", 60, 97, 1080, 158, 19)
-        self.simge("calendar", 95, 130, "#ffdb86", 18)
-        self.yazi(115, 129, "GÜNLÜK MEYDAN OKUMA", 14, "#ffdb86", 1)
-        self.yazi(83, 170, OYUNLAR[i], 33, "white", 2)
-        self.yazi(86, 216, "Orta   •   " + KATALOG[i].hedef, 16, "#f0ecff")
+        tamam = any(r["gunluk"] == gun and r["kazandi"] for r in self.veri["rows"])
+        self.gorsel("arena", 60, 93, 798, 154, 17)
+        self.simge("calendar", 91, 122, "#ffdb86", 17)
+        self.yazi(109, 122, "GÜNLÜK MEYDAN OKUMA", 13, "#ffdb86", 1)
+        self.yazi(82, 159, OYUNLAR[i], 29, "white", 2)
         self.buton(
-            407,
-            127,
-            166,
-            43,
+            84,
+            191,
+            157,
+            37,
             "Tekrar oyna" if tamam else "Meydan oku",
             lambda: self.basla(i, gun),
             "#ffe298",
             "play",
-            16,
+            15,
         )
-        self.simge("cup", 429, 202, "#ffffff", 18)
-        self.yazi(445, 201, "Günün liderleri", 15, "#ffffff", 1)
-        self.alan(407, 181, 166, 41, lambda: self.lider_ac(i, gun))
-        self.yazi(60, 293, "Tüm oyunlar", 26, b=2)
-        self.buton(
-            249, 273, 173, 41, "Arena Kupası", lambda: self.lider_ac(-1), icon="cup", fg=self.gold
+        self.simge("cup", 263, 210, "#fff", 17)
+        self.yazi(278, 209, "Günün liderleri", 14, "#ffffff", 1)
+        self.alan(247, 190, 148, 39, lambda: self.lider_ac(i, gun))
+        self.kutu(872, 93, 268, 154, self.panel, 16, self.line)
+        self.simge("cup", 904, 125, self.gold, 22)
+        self.yazi(925, 124, self.veri["lig"] + " ligi", 18, b=1)
+        self.yazi(895, 161, f"Seviye {self.veri['level']}", 15, self.mint, 1)
+        self.yazi(1118, 161, f"{self.veri['xp']} XP", 15, self.muted, 1, "e")
+        self.ilerleme_cubugu(895, 180, 222)
+        self.yazi(
+            895,
+            214,
+            f"{self.veri['seri']} günlük seri" if self.user else "Skor kaydı için giriş yap",
+            14,
+            self.muted,
         )
-        self.yazi(765, 293, "Zorluk", 16, self.muted, 1)
-        self.secenek(838, 272, 302, 43, ZORLUKLAR, self.seviye, lambda j: self.ayarla("seviye", j))
-        for j, k in enumerate(KATALOG):
-            x = 60 + (j % 3) * 365
-            y = 331 + (j // 3) * 143
-            self.kutu(x, y, 350, 129, self.panel, 16, self.line)
-            self.gorsel(f"scene{j}", x + 8, y + 8, 111, 113, 11)
-            self.gorsel(f"game{j}", x + 21, y + 21, 85, 85)
-            self.yazi(x + 135, y + 28, k.ad, 21, b=2)
-            self.yazi(x + 135, y + 58, k.bilgi[self.seviye], 14, self.muted, 1)
-            self.simge("cup", x + 249, y + 58, self.gold, 16)
-            self.yazi(x + 264, y + 57, puan(best[k.ad]), 14, self.muted, 1, width=76)
-            self.alan(x + 3, y + 3, 344, 123, lambda j=j: self.basla(j), tab=False)
-            self.buton(
-                x + 134, y + 80, 145, 36, "Oyna", lambda j=j: self.basla(j), k.renk, "play", 15, INK
+        self.simge("right", 1107, 215, self.mint, 17)
+        self.alan(872, 93, 268, 154, lambda: self.git("istatistik" if self.user else "giris"))
+        self.secenek(
+            60,
+            264,
+            504,
+            41,
+            [*GRUPLAR, "Favori"],
+            self.grup,
+            lambda j: self.katalog_filtre("grup", j),
+        )
+        self.simge("search", 594, 285, self.muted, 18)
+        self.girdi(
+            "bul", 610, 264, 214, 41, ilk=self.sorgu, ara=lambda s: self.katalog_filtre("sorgu", s)
+        )
+        self.secenek(839, 264, 301, 41, ZORLUKLAR, self.seviye, lambda j: self.ayarla("seviye", j))
+        grup = list(GRUPLAR.values())[self.grup] if self.grup < len(GRUPLAR) else sorted(self.fav)
+        liste = [j for j in grup if esle(self.sorgu.strip()) in esle(OYUNLAR[j])]
+        self.no = min(self.no, max(0, (len(liste) - 1) // 10))
+        for s, j in enumerate(liste[self.no * 10 : self.no * 10 + 10]):
+            k = KATALOG[j]
+            x, y = 60 + s % 5 * 218, 321 + s // 5 * 213
+            self.kutu(x, y, 208, 201, self.panel, 15, self.line)
+            self.gorsel(f"scene{j % 9}", x + 1, y + 1, 206, 98, 14)
+            self.kutu(x + 1, y + 86, 206, 14, self.panel, 0)
+            self.gorsel(f"game{j}", x + 67, y + 7, 74, 74)
+            self.yazi(x + 13, y + 106, k.ad, 18, b=2, width=184)
+            self.yazi(x + 13, y + 133, k.bilgi[self.seviye], 14, self.muted)
+            self.yazi(x + 191, y + 133, puan(best[k.ad]), 14, self.renk[j], 1, "e")
+            self.alan(x + 1, y + 1, 206, 142, lambda j=j: self.basla(j), tab=False)
+            self.kutu(x + 168, y + 8, 31, 30, INK, 10)
+            self.yazi(
+                x + 183,
+                y + 22,
+                "★" if j in self.fav else "☆",
+                19,
+                "#ffe082" if j in self.fav else "#fff",
+                0,
+                "center",
             )
-            self.buton(x + 287, y + 80, 46, 36, "", lambda j=j: self.lider_ac(j))
-            self.simge("cup", x + 310, y + 98, self.renk[j], 18)
-        if not self.user:
-            self.yazi(60, 772, "Misafir oyunları kaydedilmez.", 14, self.muted)
-            self.yazi(280, 772, "Giriş yap", 14, self.mint, 1)
-            self.alan(270, 755, 88, 32, lambda: self.git("giris"))
-        else:
-            self.yazi(60, 772, "Skorların bu cihazda saklanır.", 14, self.muted)
-        self.yazi(1140, 772, "Puan çarpanı   ×" + str(self.seviye + 1), 14, self.muted, 1, "e")
+            self.alan(x + 166, y + 6, 35, 34, lambda j=j: self.favori(j))
+            self.buton(
+                x + 12, y + 153, 135, 36, "Oyna", lambda j=j: self.basla(j), k.renk, "play", 15, INK
+            )
+            self.buton(x + 155, y + 153, 41, 36, "", lambda j=j: self.lider_ac(j))
+            self.simge("cup", x + 175, y + 171, self.renk[j], 18)
+        if not liste:
+            self.yazi(
+                600,
+                495,
+                "Bir oyunu favorilere eklemek için yıldızına tıkla."
+                if self.grup == 5 and not self.sorgu
+                else "Aramaya uygun oyun bulunamadı.",
+                20,
+                self.muted,
+                1,
+                "center",
+            )
+        self.sayfala(len(liste), 10, 766)
+        self.yazi(
+            60,
+            766,
+            f"{len(liste)} oyun    •    {ZORLUKLAR[self.seviye]}    ×{self.seviye + 1}",
+            15,
+            self.muted,
+            1,
+        )
+        self.buton(
+            957, 747, 183, 39, "Arena Kupası", lambda: self.lider_ac(-1), icon="cup", fg=self.gold
+        )

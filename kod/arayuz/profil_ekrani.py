@@ -29,7 +29,7 @@ class ProfilEkrani(GirisEkrani, KayitEkrani):
             self.muted,
             width=380,
         )
-        self.gorsel("avatar" + str(self.avatar), 111, 397, 112, 96)
+        self.gorsel(self.avatar_resmi(), 111, 397, 112, 96)
         self.buton(108, 641, 302, 47, "Oyunlara dön", lambda: self.git("menu"), icon="back")
         self.cizgi(483, 292, 483, 705)
         alanlar = {
@@ -118,21 +118,10 @@ class ProfilEkrani(GirisEkrani, KayitEkrani):
         self.user = None
         self.git("menu")
 
-    def istatistik(self):
-        self.yazi(60, 132, "İstatistikler", 32, b=2)
-        self.yazi(1140, 132, "@" + self.isim, 18, self.mint, 1, "e")
+    def gecmis_ciz(self):
         ozet = {r["ad"]: r for r in self.db.ozet(self.uid)}
-        for i, ad in enumerate(OYUNLAR):
-            x = 60 + (i % 3) * 365
-            y = 166 + (i // 3) * 76
-            r = ozet[ad]
-            self.kutu(x, y, 350, 67, self.panel, 12, self.line)
-            self.gorsel("game" + str(i), x + 9, y + 8, 50, 50)
-            self.yazi(x + 68, y + 19, ad, 17, b=1)
-            self.yazi(x + 68, y + 45, f"{r['adet']} oyun   •   {r['zafer']} zafer", 14, self.muted)
-            self.yazi(x + 330, y + 19, "Rekor", 13, self.muted, 1, "e")
-            self.yazi(x + 330, y + 44, puan(r["rekor"]), 17, self.renk[i], 1, "e")
-            self.alan(x, y, 350, 67, lambda i=i: self.lider_ac(i))
+        self.gorsel("arena", 60, 218, 1080, 145, 16)
+        self.yazi(95, 286, "Son 50 tur", 27, "white", 2)
         self.yazi(60, 413, "Son oyunlar", 24, b=1)
         self.yazi(
             1140,

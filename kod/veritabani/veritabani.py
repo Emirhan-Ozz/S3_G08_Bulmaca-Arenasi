@@ -37,6 +37,9 @@ class VeriTabani:
                 oyun_id INTEGER NOT NULL REFERENCES oyunlar(id),
                 zorluk TEXT NOT NULL, puan INTEGER NOT NULL, sure INTEGER, tarih TEXT,
                 gunluk TEXT, kazandi INTEGER)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS tercihler (
+        oyuncu INTEGER PRIMARY KEY REFERENCES kullanicilar(id) ON DELETE CASCADE,
+        avatar INTEGER NOT NULL, cerceve INTEGER NOT NULL, favori TEXT NOT NULL)""")
             for tablo, alan, tip in [
                 ("kullanicilar", "ozetli", "INTEGER NOT NULL DEFAULT 0"),
                 ("skorlar", "gunluk", "TEXT"),

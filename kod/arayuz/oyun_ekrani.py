@@ -1,8 +1,10 @@
 import sqlite3
 
+from modeller.ilerleme import kazanilan
 from modeller.katalog import KATALOG
 from veritabani.veritabani import ZORLUKLAR
 
+from .ikinci import EkOyunlar
 from .mayin_ekrani import MayinEkrani
 from .oyun_2048_ekrani import Oyun2048Ekrani
 from .sudoku_ekrani import SudokuEkrani
@@ -21,12 +23,17 @@ YONLER = {
 }
 
 
-class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
-    def basla(self, i, gun=None, z=None):
+class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar, EkOyunlar):
+    def basla(self, i, gun=None, z=None, mod="normal", seed=None):
+        self.mod = mod
+        self.seed = seed
+        self.limit = (60, 180, 300, 600)[self.sinir]
+        self.eski = None
+        self.ses("basla")
         self.i = i
         self.gunluk = gun
         zorluk = "Orta" if gun else z or ZORLUKLAR[self.seviye]
-        self.oyun = KATALOG[i].model(zorluk, self.uid, gun)
+        self.oyun = KATALOG[i].model(zorluk, self.uid, seed or gun)
         self.bayrak = self.kalem = self.kaydedildi = self.rekor = False
         self.notlar = {}
         self.sira_metni = ""
@@ -35,9 +42,11 @@ class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
         self.oyun.baslat()
         if i == 0:
             self.secim = tuple(self.oyun.bos_hucreler[0])
-        if i == 1 and gun:
-            self.oyun.hucre_ac(4, 4)
+        if i == 1 and (gun or seed):
+            self.oyun.hucre_ac((self.oyun.boyut - 1) // 2, (self.oyun.boyut - 1) // 2)
         self.git("oyun")
+        if self.oyun.bitti:
+            self.kontrol()
 
     def dur(self):
         if self.durum == "oyna":
@@ -53,15 +62,25 @@ class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
 
     def kaydet(self):
         g = self.oyun
+        if self.mod in ("duello", "kod"):
+            self.sonuc = (
+                "Antrenman"
+                if self.mod == "kod"
+                else f"{self.oyuncular[len(self.turlar) - 1]} • {g.sure_yazisi()}"
+            )
+            self.ciz()
+            return
         if self.user and not self.kaydedildi:
             try:
                 eski = next(r["rekor"] for r in self.db.ozet(self.uid) if r["ad"] == g.ad)
                 self.db.skor_ekle(
                     self.uid, g.ad, g.zorluk, g.skor, g.gecen_sure(), self.gunluk, self.zafer
                 )
+                self.eski = eski
                 self.rekor = g.skor > (eski or 0)
                 self.kaydedildi = True
                 self.sonuc = "Yeni kişisel rekor!" if self.rekor else "Sonucun kaydedildi."
+                self.sonuc += f"   +{kazanilan(g.zorluk, self.zafer, self.gunluk)} XP"
                 if g.skor:
                     rows = self.db.siralama(g.ad, gunluk=self.gunluk)
                     sira = next((r["sira"] for r in rows if r["kullanici_id"] == self.uid), None)
@@ -81,6 +100,9 @@ class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
             self.durum = "son"
             self.zafer = self.i == 0 or g.kazandi_mi()
             g.skor_hesapla()
+            if self.mod in ("duello", "maraton"):
+                self.turlar.append((self.zafer, g.skor, g.gecen_sure()))
+            self.ses("zafer" if self.zafer else "bitis")
             self.kaydet()
         else:
             self.ciz()
@@ -89,6 +111,8 @@ class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
         if key == "Escape":
             self.dur()
         elif self.durum == "oyna":
+            if self.i >= 9:
+                self.tuslar2(key)
             if self.i in (5, 7) and key in YONLER:
                 self.yon_tusu(YONLER[key])
             elif self.i in (7, 8) and key in ("BackSpace", "u"):
@@ -121,7 +145,21 @@ class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
         self.gorsel("avatar0", 60, 25, 36, 31)
         self.yazi(110, 39, "Bulmaca Arenası", 23, b=2)
         self.cizgi(0, 79, 1200, 79)
-        self.yazi(1140, 40, self.isim, 17, self.muted, 1, "e", 250)
+        baslik = self.isim
+        if self.mod == "duello":
+            baslik = (
+                "Düello   •   "
+                + self.oyuncular[min(1, len(self.turlar) - int(self.durum == "son"))]
+            )
+        if self.mod == "maraton":
+            baslik = f"Arena Maratonu   •   {self.i + 1} / 9"
+        if self.mod == "kod":
+            baslik = self.seed
+        if self.mod == "sure":
+            baslik = "Zamana karşı"
+        self.yazi(1140, 40, baslik, 17, self.muted, 1, "e", 340)
+        if self.mod == "maraton" and self.durum == "oyna":
+            self.buton(514, 20, 168, 39, "Turu geç", self.atla)
         self.yazi(61, 124, g.ad, 32, b=2)
         self.yazi(
             657,
@@ -133,7 +171,7 @@ class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
             "e",
         )
         self.simge("clock", 733, 128, self.muted, 22)
-        self.zaman_id = self.yazi(755, 126, g.sure_yazisi(), 23, b=1)
+        self.zaman_id = self.yazi(755, 126, self.zaman(), 23, b=1)
         if self.durum == "oyna":
             self.buton(928, 105, 212, 45, "Duraklat    Esc", self.dur, icon="pause")
         self.kutu(60, 162, 600, 600, self.panel, 19, self.line)
@@ -156,45 +194,67 @@ class OyunEkrani(SudokuEkrani, MayinEkrani, Oyun2048Ekrani, YeniOyunlar):
                     314,
                     "Kazandın!"
                     if self.zafer
-                    else ("Mayına bastın" if self.i == 1 else "Hamle kalmadı"),
+                    else (
+                        "Süre doldu"
+                        if self.sonuc == "Süre doldu."
+                        else "Tur geçildi"
+                        if self.sonuc == "Bu tur geçildi."
+                        else "Mayına bastın"
+                        if self.i == 1
+                        else "Denemeler bitti"
+                        if self.i in (10, 13)
+                        else "Hamle kalmadı"
+                    ),
                     29,
                     b=2,
                     a="center",
                 )
                 self.yazi(920, 370, puan(g.skor) + " puan", 30, self.mint, 2, "center")
+                if not self.zafer and self.i in (10, 13) and self.sonuc != "Süre doldu.":
+                    self.sira_metni = "Çözüm   " + (
+                        g.hedef if self.i == 10 else " ".join(str(x + 1) for x in g.hedef)
+                    )
+                if self.eski is not None and self.mod != "maraton":
+                    self.yazi(
+                        920,
+                        491,
+                        f"Önceki rekor {self.eski}    •    {g.skor - self.eski:+} puan",
+                        14,
+                        self.muted,
+                        1,
+                        "center",
+                    )
                 self.yazi(920, 419, self.sonuc, 17, self.muted, 1, "center")
                 self.yazi(920, 465, self.sira_metni, 17, self.gold, 1, "center")
-                if self.user and not self.kaydedildi:
+                if self.user and not self.kaydedildi and self.sonuc.startswith("Kaydedilemedi"):
                     self.buton(765, 452, 310, 42, "Kaydetmeyi dene", self.kaydet)
-                self.buton(
-                    765,
-                    518,
-                    310,
-                    49,
-                    "Tekrar oyna",
-                    lambda: self.basla(self.i, self.gunluk, g.zorluk),
-                    MINT,
-                    "play",
-                )
+                self.sonuc_tus()
                 self.buton(
                     765,
                     582,
                     310,
                     49,
-                    "Liderlik tablosu",
-                    lambda: self.lider_ac(self.i, self.gunluk),
+                    "Rekabete dön" if self.mod in ("duello", "maraton") else "Liderlik tablosu",
+                    lambda: (
+                        self.git("rekabet")
+                        if self.mod in ("duello", "maraton")
+                        else self.lider_ac(self.i, self.gunluk)
+                    ),
                     icon="cup",
                 )
             else:
                 self.gorsel("game" + str(self.i), 864, 247, 112, 112)
                 self.buton(765, 434, 310, 49, "Devam et", self.dur, MINT, "play")
-                self.buton(
-                    765,
-                    502,
-                    310,
-                    49,
-                    "Yeniden başlat",
-                    lambda: self.basla(self.i, self.gunluk, g.zorluk),
-                )
+                if self.mod == "duello":
+                    self.buton(765, 502, 310, 49, "Turu bırak", self.atla)
+                else:
+                    self.buton(
+                        765,
+                        502,
+                        310,
+                        49,
+                        "Yeniden başlat",
+                        lambda: self.basla(self.i, self.gunluk, g.zorluk, self.mod, self.seed),
+                    )
                 self.yazi(920, 607, "Çıkarsan bu tur kaydedilmez.", 16, self.muted, a="center")
             self.buton(765, 646, 310, 49, "Menüye dön", lambda: self.git("menu"), icon="back")
